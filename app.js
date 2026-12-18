@@ -482,6 +482,7 @@ function previewKycImg(inp, prevId, type) {
   if (!inp.files || !inp.files[0]) return;
   let r = new FileReader(); r.onload = e => { if (type === 'id') kycIdBase64 = e.target.result; else kycSelfieBase64 = e.target.result; let img = document.getElementById(prevId); img.src = e.target.result; img.style.display = 'block'; }; r.readAsDataURL(inp.files[0]);
 }
+async function doWithdraw() {
   let method = document.getElementById('withMethod').value, addr = document.getElementById('withAddr').value.trim(), amt = parseFloat(document.getElementById('withAmt').value), idNum = document.getElementById('kycIdNum').value.trim();
   if (!addr) { alert("Please enter your personal receiving wallet address."); return; }
   if (isNaN(amt) || amt < 50) { alert("Minimum withdrawal is $50."); return; }
