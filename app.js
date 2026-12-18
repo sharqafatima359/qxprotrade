@@ -1,6 +1,6 @@
 const firebaseConfig = {
   apiKey: "AIzaSyBLMvqvI0kjL1HOAh-d3G9DQjraGkp9OQ4",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "quotex-bb15e.firebaseapp.com",
   projectId: "quotex-bb15e",
   storageBucket: "quotex-bb15e.firebasestorage.app",
   messagingSenderId: "378603471749",
