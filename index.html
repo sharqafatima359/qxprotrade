@@ -1,8 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-    <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -40,9 +37,11 @@
     .cat-btn.active { background: #F0B90B; color: #0d111a; font-weight: bold; }
     .auth-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #1b2438, #0b0e16); }
   </style>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
+        <script>
+    ['app', 'auth', 'firestore'].forEach(function(pkg) {
+      document.write('<scr' + 'ipt src="https://www.gstatic.' + 'com/firebasejs/9.23.0/firebase-' + pkg + '-compat.js"></scr' + 'ipt>');
+    });
+        </script>
 </head>
 <body>
 
