@@ -289,3 +289,137 @@ function startSmoothEngine() {
   }
   requestAnimationFrame(renderLoop);
 }
+function drawQxChart() {
+  let canvas = document.getElementById('qxChartCanvas');
+  if (!canvas || !qxCandles.length) return;
+  let dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
+  if (rect.width === 0) return;
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  let ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+  let W = rect.width, H = rect.height;
+
+  ctx.fillStyle = '#111622'; ctx.fillRect(0, 0, W, H);
+  let hasSub = (qxIndicators.RSI || qxIndicators.MACD), mainH = hasSub ? H * 0.72 : H;
+  if (appData.currentMode === 'demo') { ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.font = 'bold 68px Arial'; ctx.textAlign = 'center'; ctx.fillText('DEMO', W * 0.48, mainH * 0.56); }
+
+  ctx.strokeStyle = '#1b2232'; ctx.lineWidth = 1;
+  for (let gx = 40; gx < W - 55; gx += 58) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H - 18); ctx.stroke(); }
+  for (let gy = 30; gy < mainH - 12; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W - 55, gy); ctx.stroke(); }
+
+  let prices = []; qxCandles.forEach(c => prices.push(c.h, c.l)); qxOpenTrades.forEach(tr => prices.push(tr.entry));
+  let maxP = Math.max.apply(null, prices), minP = Math.min.apply(null, prices), pad = (maxP - minP) * 0.18 || (currentAsset.step * 5);
+  maxP += pad; minP -= pad;
+  const priceToY = (pr) => 22 + ((maxP - pr) / (maxP - minP)) * (mainH - 44);
+
+  ctx.fillStyle = '#7c869e'; ctx.font = '11px Arial'; ctx.textAlign = 'left';
+  for (let i = 0; i <= 4; i++) { let val = maxP - ((maxP - minP) / 4) * i; ctx.fillText(val.toFixed(currentAsset.dec), W - 52, priceToY(val) + 4); }
+
+  let beginX = W * 0.56, endX = W * 0.72;
+  ctx.save(); ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.moveTo(beginX, 14); ctx.lineTo(beginX, mainH - 14); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(endX, 14); ctx.lineTo(endX, mainH - 14); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#8c96ad'; ctx.font = '10px Arial'; ctx.textAlign = 'right'; ctx.fillText('Beginning of trade', beginX - 5, 20); ctx.textAlign = 'left'; ctx.fillText('End of trade', endX + 5, 20);
+
+  let stepX = (beginX - 18) / qxCandles.length, bodyW = Math.max(4, stepX * 0.62);
+  if (qxChartType === 'AREA' || qxChartType === 'LINE') {
+    ctx.beginPath(); qxCandles.forEach((c, i) => { let cx = 14 + i * stepX + stepX / 2, cy = priceToY(c.c); i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy); });
+    ctx.strokeStyle = '#2196f3'; ctx.lineWidth = 2; ctx.stroke();
+    if (qxChartType === 'AREA') { ctx.lineTo(14 + (qxCandles.length - 1) * stepX + stepX / 2, mainH - 14); ctx.lineTo(14 + stepX / 2, mainH - 14); ctx.closePath(); ctx.fillStyle = 'rgba(33,150,243,0.18)'; ctx.fill(); }
+  } else {
+    qxCandles.forEach((c, i) => {
+      let cx = 14 + i * stepX + stepX / 2, isUp = c.c >= c.o, col = isUp ? '#0faf59' : '#ff3d3d';
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(cx, priceToY(c.h)); ctx.lineTo(cx, priceToY(c.l)); ctx.stroke();
+      let yO = priceToY(c.o), yC = priceToY(c.c);
+      if (qxChartType === 'BARS') { ctx.beginPath(); ctx.moveTo(cx - 3, yO); ctx.lineTo(cx, yO); ctx.moveTo(cx, yC); ctx.lineTo(cx + 3, yC); ctx.stroke(); }
+      else ctx.fillRect(cx - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(2, Math.abs(yC - yO)));
+    });
+  }
+
+  if (qxIndicators.SMA) {
+    ctx.beginPath(); ctx.strokeStyle = '#F0B90B'; ctx.lineWidth = 1.5;
+    qxCandles.forEach((c, i) => { let sl = qxCandles.slice(Math.max(0, i - 6), i + 1), avg = sl.reduce((a, b) => a + b.c, 0) / sl.length, cx = 14 + i * stepX + stepX / 2, cy = priceToY(avg); i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy); });
+    ctx.stroke();
+  }
+  if (qxIndicators.EMA) {
+    ctx.beginPath(); ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 1.5; let ema = qxCandles[0].c, k = 2 / 11;
+    qxCandles.forEach((c, i) => { ema = c.c * k + ema * (1 - k); let cx = 14 + i * stepX + stepX / 2, cy = priceToY(ema); i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy); });
+    ctx.stroke();
+  }
+  if (qxIndicators.BB) {
+    let up = [], lo = [];
+    qxCandles.forEach((c, i) => { let sl = qxCandles.slice(Math.max(0, i - 8), i + 1), mean = sl.reduce((a, b) => a + b.c, 0) / sl.length, std = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b.c - mean, 2), 0) / sl.length), cx = 14 + i * stepX + stepX / 2; up.push({ x: cx, y: priceToY(mean + std * 2) }); lo.push({ x: cx, y: priceToY(mean - std * 2) }); });
+    ctx.strokeStyle = '#ab47bc'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); up.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+    ctx.beginPath(); lo.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+  }
+
+  qxDrawings.forEach(d => {
+    ctx.strokeStyle = '#F0B90B'; ctx.lineWidth = 1.6;
+    if (d.type === 'HLINE') { ctx.beginPath(); ctx.moveTo(0, d.yRatio * H); ctx.lineTo(W - 55, d.yRatio * H); ctx.stroke(); }
+    else if (d.type === 'TREND') { ctx.beginPath(); ctx.moveTo(d.x1 * W, d.y1 * H); ctx.lineTo(d.x2 * W, d.y2 * H); ctx.stroke(); }
+  });
+
+  let liveY = priceToY(displayPrice);
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#6c7a96'; ctx.beginPath(); ctx.moveTo(0, liveY); ctx.lineTo(W - 56, liveY); ctx.stroke(); ctx.restore();
+  let tfTotal = getTfSeconds(qxCandleTf), remTotal = (tfTotal - 1) - (qxCandleTick % tfTotal);
+  ctx.fillStyle = '#1c2230'; ctx.fillRect(beginX + 8, liveY - 10, 50, 20); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center'; ctx.fillText(formatQxClock(remTotal), beginX + 33, liveY + 3);
+  ctx.fillStyle = '#2196f3'; ctx.beginPath(); ctx.roundRect(W - 55, liveY - 11, 53, 22, 4); ctx.fill(); ctx.fillStyle = 'white'; ctx.font = 'bold 11px Arial'; ctx.fillText(displayPrice.toFixed(currentAsset.dec), W - 28, liveY + 4);
+
+  qxOpenTrades.forEach(tr => {
+    let ty = priceToY(tr.entry), tCol = (tr.type === 'BUY') ? '#0faf59' : '#ff3d3d';
+    ctx.strokeStyle = tCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(beginX - 18, ty); ctx.lineTo(endX, ty); ctx.stroke();
+    ctx.fillStyle = tCol; ctx.beginPath(); ctx.arc(beginX - 18, ty, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'white'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center'; ctx.fillText(tr.type === 'BUY' ? '↑' : '↓', beginX - 18, ty + 3);
+    ctx.fillStyle = tCol; ctx.beginPath(); ctx.arc(beginX, ty, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+}
+
+function executeTrade(type) {
+  let amt = parseFloat(document.getElementById('amt').value) || 0, sec = parseInt(document.getElementById('tradeSec').value) || 60;
+  let isLive = (appData.currentMode === 'live'), bal = isLive ? appData.liveBalance : appData.demoBalance;
+  if (amt <= 0 || amt > bal) { alert(isLive ? "Insufficient Live balance!" : "Insufficient Demo balance!"); return; }
+  if (isLive) appData.liveBalance -= amt; else appData.demoBalance -= amt;
+  updateBal();
+
+  let entry = currentPrice, payout = amt * (1 + currentAsset.payout / 100);
+  let trObj = { id: Date.now() + Math.random(), pair: currentAsset.name, type: type, amt: amt, entry: entry, payout: payout, rem: sec };
+  qxOpenTrades.push(trObj); updateOpenTradesUI();
+
+  let toast = document.getElementById('qxTradeToast');
+  toast.style.display = 'block'; toast.style.background = (type === 'BUY') ? '#0faf59' : '#ff3d3d';
+  toast.innerText = (type === 'BUY' ? '▲ BUY' : '▼ SELL') + ' $' + amt + ' @ ' + entry.toFixed(currentAsset.dec);
+  setTimeout(() => { toast.style.display = 'none'; }, 3000);
+
+  let tInt = setInterval(() => {
+    trObj.rem--; updateOpenTradesUI();
+    if (trObj.rem <= 0) {
+      clearInterval(tInt); qxOpenTrades = qxOpenTrades.filter(x => x.id !== trObj.id);
+      let win = (type === 'BUY' && currentPrice > entry) || (type === 'SELL' && currentPrice < entry);
+      if (win) {
+        if (isLive) appData.liveBalance += payout; else appData.demoBalance += payout;
+        document.getElementById('result').style.color = "#0faf59"; document.getElementById('result').innerText = "WIN! +$" + payout.toFixed(2);
+        addHistory((isLive ? 'LIVE' : 'DEMO') + ' TRADE', currentAsset.name + ' ' + type + ' WIN', '$' + payout.toFixed(2), true);
+      } else {
+        document.getElementById('result').style.color = "#ff3d3d"; document.getElementById('result').innerText = "LOSS! -$" + amt.toFixed(2);
+        addHistory((isLive ? 'LIVE' : 'DEMO') + ' TRADE', currentAsset.name + ' ' + type + ' LOSS', '$' + amt.toFixed(2), false);
+      }
+      saveState(); updateBal(); updateOpenTradesUI();
+    }
+  }, 1000);
+}
+
+function updateOpenTradesUI() {
+  document.getElementById('openTradesBadge').innerText = qxOpenTrades.length;
+  let listEl = document.getElementById('qxLiveTradesList');
+  if (!qxOpenTrades.length) { listEl.innerHTML = 'No active trades right now.'; return; }
+  listEl.innerHTML = qxOpenTrades.map(tr => {
+    let win = (tr.type === 'BUY' && currentPrice > tr.entry) || (tr.type === 'SELL' && currentPrice < tr.entry);
+    return '<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #232b3b;"><span><b style="color:' + (tr.type === 'BUY' ? '#0faf59' : '#ff3d3d') + ';">' + (tr.type === 'BUY' ? '↑' : '↓') + ' ' + tr.pair + '</b> ($' + tr.amt + ')</span><span>⏱ ' + formatQxClock(tr.rem) + ' • <b style="color:' + (win ? '#0faf59' : '#ff3d3d') + ';">' + (win ? '+$' + tr.payout.toFixed(2) : '$0.00') + '</b></span></div>';
+  }).join('');
+}
+
+function filterMarketCat(cat, btn) { marketCat = cat; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderMarketList(); }
+function renderMarketList() {
+  let q = (document.getElementById('marketSearch').value || '').toLowerCase();
