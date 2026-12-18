@@ -576,3 +576,4 @@ async function adminSetUsdt(uid, email) {
   await db.collection('users').doc(uid).update({ liveBalance: amt });
   alert(email + "'s Live Balance is now set to $" + amt.toFixed(2) + "!"); loadAdminData();
 }
+}
