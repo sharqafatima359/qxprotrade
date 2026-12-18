@@ -556,7 +556,7 @@ async function loadAdminData() {
   let wSnap = await db.collection('withdrawals').get(), wHtml = '';
   wSnap.forEach(doc => {
     let w = doc.data();
-    wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
+    '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
     wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
              (w.kycIdPhoto ? '<br><img src="' + w.kycIdPhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;"> ' : '') +
              (w.kycSelfiePhoto ? '<img src="' + w.kycSelfiePhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;">' : '') + '</div>';
