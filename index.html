@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>QXProTrade — Pro Binary, Forex & Crypto Wallet</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b10'/%3E%3Cpolygon points='32,8 54,26 32,56 10,26' fill='%23181e2c' stroke='%23F0B90B' stroke-width='3'/%3E%3Cpolyline points='10,26 32,32 54,26' fill='none' stroke='%23F0B90B' stroke-width='2'/%3E%3Cline x1='32' y1='8' x2='32' y2='56' stroke='%23F0B90B' stroke-width='2'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0d111a; color: #ffffff; padding-bottom: 72px; overflow-x: hidden; }
+    a[href*="netlify.com"], div[class*="netlify"], iframe[src*="netlify"] { display: none !important; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #131824; border-bottom: 1px solid #222a3a; position: sticky; top: 0; z-index: 50; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+    .bal-pill { background: #1b2232; border: 1px solid #2e384d; padding: 6px 12px; border-radius: 10px; cursor: pointer; text-align: right; }
+    .bal-mode { font-size: 10px; font-weight: bold; color: #ffab00; }
+    .bal-val { font-size: 15px; font-weight: 800; color: #0faf59; }
+    .box { background: #141926; border: 1px solid #222b3c; border-radius: 14px; padding: 14px; margin: 12px; }
+    .item { background: #1a2130; border: 1px solid #283246; border-radius: 10px; padding: 11px; margin-bottom: 10px; }
+    input, select { width: 100%; background: #101520; border: 1px solid #2c364b; color: white; padding: 11px; border-radius: 9px; margin: 6px 0; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #F0B90B; }
+    button.submit { width: 100%; background: linear-gradient(135deg, #0faf59, #0a8a45); color: white; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131824; border-top: 1px solid #222a3a; display: flex; justify-content: space-around; padding: 8px 0; z-index: 60; }
+    .nav-btn { background: none; border: none; color: #8c96ad; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn span.ico { font-size: 19px; }
+    .trade-panel { padding: 12px; background: #131824; border-top: 1px solid #222a3a; }
+    .pair-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .ctrl-box { border: 1px solid #2c364b; border-radius: 10px; padding: 6px 10px; background: #181f2e; }
+    .ctrl-box legend { font-size: 11px; color: #8c96ad; padding: 0 4px; }
+    .invest-row { display: flex; justify-content: space-between; align-items: center; }
+    .step-btn { width: 28px; height: 28px; border-radius: 7px; border: none; background: #263044; color: white; font-size: 16px; font-weight: bold; }
+    .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .buy { background: linear-gradient(135deg, #0faf59, #098542); color: white; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; }
+    .sell { background: linear-gradient(135deg, #ff3d3d, #c92626); color: white; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; }
+    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .cat-btn { background: #1d2536; color: #9aa3b8; border: 1px solid #2c364b; padding: 6px 12px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+    .cat-btn.active { background: #F0B90B; color: #0d111a; font-weight: bold; }
+    .auth-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #1b2438, #0b0e16); }
+  </style>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+</head>
+<body>
+
+  <div id="authScreen" class="auth-screen">
+    <div style="text-align:center; margin-bottom:20px;">
+      <svg width="58" height="58" viewBox="0 0 64 64" style="margin-bottom:8px;">
+        <rect width="64" height="64" rx="16" fill="#090b10" stroke="#F0B90B" stroke-width="2.5"/>
+        <polygon points="32,8 54,26 32,56 10,26" fill="#181e2c" stroke="#F0B90B" stroke-width="2.5"/>
+        <polyline points="10,26 32,32 54,26" fill="none" stroke="#F0B90B" stroke-width="2"/>
+        <line x1="32" y1="8" x2="32" y2="56" stroke="#F0B90B" stroke-width="2"/>
+      </svg>
+      <h1 style="font-size:26px; font-weight:900;"><span style="color:#F0B90B;">QX</span>ProTrade</h1>
+      <p style="font-size:12px; color:#8c96ad; margin-top:4px;">Pro OTC Trading & Self-Custody Crypto Wallet</p>
+    </div>
+
+    <div class="box" style="max-width:400px; width:100%; margin:0 auto;">
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button id="tabLoginBtn" onclick="setAuthTab('login')" style="flex:1; padding:10px; border-radius:8px; border:none; background:#F0B90B; color:#0d111a; font-weight:bold;">Sign In</button>
+        <button id="tabRegBtn" onclick="setAuthTab('reg')" style="flex:1; padding:10px; border-radius:8px; border:none; background:#1e2638; color:white; font-weight:bold;">Registration</button>
+      </div>
+      <input id="authEmail" type="email" placeholder="Enter your Email">
+      <input id="authPass" type="password" placeholder="Enter Password (min 6 chars)">
+      <button id="authSubmitBtn" class="submit" onclick="handleAuthSubmit()">Sign In →</button>
+      <button onclick="loginWithGoogle()" style="width:100%; margin-top:10px; padding:11px; border-radius:10px; border:1px solid #354159; background:#1c2333; color:white; font-weight:bold;">G Continue with Google</button>
+    </div>
+  </div>
+
+  <div id="mainApp" style="display:none;">
+    <div class="topbar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#090b10" stroke="#F0B90B" stroke-width="3"/>
+          <polygon points="32,10 52,26 32,54 12,26" fill="#181e2c" stroke="#F0B90B" stroke-width="2.5"/>
+          <polyline points="12,26 32,32 52,26" fill="none" stroke="#F0B90B" stroke-width="2"/>
+          <line x1="32" y1="10" x2="32" y2="54" stroke="#F0B90B" stroke-width="2"/>
+        </svg>
+        <span><span style="color:#F0B90B;">QX</span>ProTrade</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="bal-pill" onclick="toggleAccountSwitch()">
+          <div id="topAccMode" class="bal-mode">DEMO ACCOUNT ⌄</div>
+          <div id="topAccBal" class="bal-val">$10,000.00</div>
+        </div>
+        <button onclick="show('deposit')" style="background:#0faf59; color:white; border:none; padding:9px 12px; border-radius:10px; font-weight:bold; font-size:12px;">+ Deposit</button>
+      </div>
+    </div>
+    <div id="accSwitchBox" style="display:none; position:fixed; top:58px; right:14px; background:#192030; border:1px solid #F0B90B; border-radius:12px; padding:12px; z-index:80; width:240px;">
+      <div onclick="switchAccount('live')" class="item" style="cursor:pointer; border-color:#0faf59;">
+        <b style="color:#0faf59;">🟢 Live Account</b>
+        <div id="dropLiveBal" style="font-size:15px; font-weight:bold; margin-top:2px;">$0.00</div>
+      </div>
+      <div onclick="switchAccount('demo')" class="item" style="cursor:pointer; margin-bottom:0;">
+        <b style="color:#ffab00;">🟡 Demo Account</b>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
+          <span id="dropDemoBal" style="font-size:15px; font-weight:bold;">$10,000.00</span>
+          <button onclick="event.stopPropagation(); refillDemo()" style="background:#263044; color:#F0B90B; border:none; padding:3px 7px; border-radius:5px; font-size:11px;">↻ Refill</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="trade">
+      <div style="position:relative; width:100%; height:365px; background:#111622; overflow:hidden;">
+        <canvas id="qxChartCanvas" onclick="handleChartCanvasClick(event)" style="width:100%; height:365px; display:block;"></canvas>
+        <div id="qxTradeToast" style="display:none; position:absolute; top:10px; left:48px; right:10px; background:#0faf59; color:white; padding:9px 12px; border-radius:8px; font-size:12px; font-weight:bold; z-index:25;"></div>
+
+        <div style="position:absolute; top:10px; left:8px; display:flex; flex-direction:column; gap:7px; z-index:20;">
+          <button onclick="toggleQxMenu('qxTimeframeGrid')" style="width:32px; height:32px; border-radius:6px; background:#202838; color:white; border:1px solid #354056; font-weight:bold; font-size:11px;">•••</button>
+          <button onclick="toggleQxMenu('qxDrawMenu')" style="width:32px; height:32px; border-radius:6px; background:#202838; color:white; border:1px solid #354056; font-size:13px;">✎</button>
+          <button id="tfActiveBtn" onclick="toggleQxMenu('qxTimeframeGrid')" style="width:32px; height:32px; border-radius:6px; background:#F0B90B; color:#0d111a; border:none; font-weight:bold; font-size:11px;">1m</button>
+          <button onclick="toggleQxMenu('qxChartTypeMenu')" style="width:32px; height:32px; border-radius:6px; background:#202838; color:white; border:1px solid #354056; font-size:13px;">📊</button>
+          <button onclick="toggleQxMenu('qxIndicatorsMenu')" style="width:32px; height:32px; border-radius:6px; background:#202838; color:#F0B90B; border:1px solid #354056; font-size:13px;">📈</button>
+          <button onclick="toggleTradesDrawer()" style="position:relative; width:32px; height:32px; border-radius:6px; background:#2196f3; color:white; border:none; font-size:13px;">
+            💼<span id="openTradesBadge" style="position:absolute; top:-5px; right:-5px; background:#0faf59; color:white; font-size:10px; padding:1px 5px; border-radius:10px; font-weight:bold;">0</span>
+          </button>
+        </div>
+
+        <div id="qxTimeframeGrid" class="qx-pop-menu" style="display:none; position:absolute; top:10px; left:46px; background:#1e2636; border:1px solid #3c475c; border-radius:10px; padding:10px; z-index:30; width:220px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:11px; color:#9aa3b8;"><b>Candle Timeframes</b><span onclick="closeAllQxMenus()" style="cursor:pointer; color:white;">✕</span></div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+            <button onclick="setCandleTf('5s')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">5s</button>
+            <button onclick="setCandleTf('15s')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">15s</button>
+            <button onclick="setCandleTf('30s')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">30s</button>
+            <button onclick="setCandleTf('1m')" style="background:#0faf59; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">1m</button>
+            <button onclick="setCandleTf('2m')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">2m</button>
+            <button onclick="setCandleTf('5m')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">5m</button>
+            <button onclick="setCandleTf('15m')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">15m</button>
+            <button onclick="setCandleTf('1h')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">1h</button>
+            <button onclick="setCandleTf('4h')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">4h</button>
+            <button onclick="setCandleTf('1d')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">1d</button>
+          </div>
+        </div>
+
+        <div id="qxDrawMenu" class="qx-pop-menu" style="display:none; position:absolute; top:48px; left:46px; background:#1e2636; border:1px solid #3c475c; border-radius:10px; padding:10px; z-index:30; width:190px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:11px; color:#9aa3b8;"><b>Drawing Tools</b><span onclick="closeAllQxMenus()" style="cursor:pointer; color:white;">✕</span></div>
+          <button onclick="startQxDraw('HLINE')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">➖ Horizontal Line</button>
+          <button onclick="startQxDraw('TREND')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">📐 Trend Line</button>
+          <button onclick="clearQxDrawings()" style="width:100%; text-align:left; background:#ff3d3d33; color:#ff6b6b; border:1px solid #ff3d3d; padding:8px; border-radius:6px; font-size:12px;">🗑️ Clear All Lines</button>
+        </div>
+
+        <div id="qxChartTypeMenu" class="qx-pop-menu" style="display:none; position:absolute; top:126px; left:46px; background:#1e2636; border:1px solid #3c475c; border-radius:10px; padding:10px; z-index:30; width:175px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:11px; color:#9aa3b8;"><b>Chart Style</b><span onclick="closeAllQxMenus()" style="cursor:pointer; color:white;">✕</span></div>
+          <button onclick="setQxChartType('CANDLES')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">🕯️ Candles</button>
+          <button onclick="setQxChartType('AREA')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">⛰️ Area</button>
+          <button onclick="setQxChartType('LINE')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">📈 Line</button>
+          <button onclick="setQxChartType('BARS')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px;">📊 Bars</button>
+        </div>
+
+        <div id="qxIndicatorsMenu" class="qx-pop-menu" style="display:none; position:absolute; top:165px; left:46px; background:#1e2636; border:1px solid #F0B90B; border-radius:10px; padding:10px; z-index:30; width:215px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:11px; color:#F0B90B;"><b>📈 Technical Indicators</b><span onclick="closeAllQxMenus()" style="cursor:pointer; color:white;">✕</span></div>
+          <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px; margin-bottom:5px;"><span>🟡 SMA (10)</span><input type="checkbox" onchange="toggleQxIndicator('SMA', this.checked)" style="width:auto; margin:0;"></label>
+          <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px; margin-bottom:5px;"><span>🔵 EMA (20)</span><input type="checkbox" onchange="toggleQxIndicator('EMA', this.checked)" style="width:auto; margin:0;"></label>
+          <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px; margin-bottom:5px;"><span>🟣 Bollinger Bands</span><input type="checkbox" onchange="toggleQxIndicator('BB', this.checked)" style="width:auto; margin:0;"></label>
+          <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px; margin-bottom:5px;"><span>🟠 RSI (14)</span><input type="checkbox" onchange="toggleQxIndicator('RSI', this.checked)" style="width:auto; margin:0;"></label>
+          <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px;"><span>🟢 MACD</span><input type="checkbox" onchange="toggleQxIndicator('MACD', this.checked)" style="width:auto; margin:0;"></label>
+        </div>
+    <div id="market" style="display:none;"><div class="box">
+      <h3 style="margin-bottom:8px;">📊 Global Markets & 24/7 OTC</h3>
+      <input id="marketSearch" type="text" placeholder="Search pair (e.g. BTC, Gold, EUR/USD, NASDAQ)..." oninput="renderMarketList()">
+      <div class="cat-tabs" style="margin-top:6px;">
+        <button class="cat-btn active" onclick="filterMarketCat('ALL', this)">All Pairs</button>
+        <button class="cat-btn" onclick="filterMarketCat('CURRENCIES', this)">Forex & OTC</button>
+        <button class="cat-btn" onclick="filterMarketCat('CRYPTO', this)">Crypto</button>
+        <button class="cat-btn" onclick="filterMarketCat('COMMODITIES', this)">Commodities</button>
+        <button class="cat-btn" onclick="filterMarketCat('STOCKS', this)">Indices & Stocks</button>
+      </div>
+      <div id="marketList"></div>
+    </div></div>
+
+    <div id="qxWallet" style="display:none;"><div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>👛 QXPro Private Wallet</h3>
+        <span style="background:#0faf5922; color:#0faf59; border:1px solid #0faf59; padding:3px 8px; border-radius:6px; font-size:10px; font-weight:bold;">🔒 Device-Only Self-Custody</span>
+      </div>
+
+      <div id="walletSetupBox" class="item" style="border-color:#F0B90B;">
+        <b style="color:#F0B90B;">Create Your Private Multi-Coin Wallet</b>
+        <p style="font-size:11px; color:#aaa; margin:6px 0;">Your 12-word recovery phrase is stored strictly on your own device and never sent to any server or admin.</p>
+        <button class="submit" onclick="createPrivateWallet()">✨ Generate Private Wallet</button>
+      </div>
+
+      <div id="walletMainBox" style="display:none;">
+        <div class="item" style="border-color:#2196f3;">
+          <div style="font-size:11px; color:#8c96ad;">Your Public Receiving Address (Tap to Copy):</div>
+          <div id="userPublicAddr" onclick="copyUserWalletAddr()" style="font-size:12px; font-weight:bold; color:#0faf59; word-break:break-all; margin-top:4px; cursor:pointer;">0x...</div>
+          <button onclick="revealMyPhrase()" style="background:#263044; color:#F0B90B; border:1px solid #F0B90B; padding:6px 10px; border-radius:6px; font-size:11px; margin-top:8px;">🔑 Show My 12-Word Backup Phrase</button>
+          <div id="myPhraseBox" style="display:none; background:#0b0e16; border:1px dashed #F0B90B; padding:8px; border-radius:6px; font-size:12px; color:#F0B90B; margin-top:6px; word-spacing:4px;"></div>
+        </div>
+
+        <div class="item">
+          <b style="font-size:13px; color:#2196f3;">🔄 Instant Coin Swap</b>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <select id="swapFromCoin" style="margin:0;">
+              <option value="USDT">USDT</option><option value="BTC">BTC</option><option value="ETH">ETH</option>
+              <option value="BNB">BNB</option><option value="SOL">SOL</option><option value="TRX">TRX</option>
+            </select>
+            <select id="swapToCoin" style="margin:0;">
+              <option value="BTC">BTC</option><option value="ETH">ETH</option><option value="BNB">BNB</option>
+              <option value="SOL">SOL</option><option value="TRX">TRX</option><option value="USDT">USDT</option>
+            </select>
+          </div>
+          <input id="swapUsdAmt" type="number" placeholder="Amount in USD ($)">
+          <button class="submit" onclick="executeCoinSwap()" style="padding:9px; font-size:13px;">Swap Now</button>
+        </div>
+
+        <h4 style="margin:10px 0 6px; color:#F0B90B; font-size:13px;">My Crypto Portfolio</h4>
+        <div id="coinPortfolioList"></div>
+      </div>
+    </div></div>
+
+    <div id="deposit" style="display:none;"><div class="box">
+      <h3 style="margin-bottom:6px;">💳 Private Crypto & Card Deposit</h3>
+      <p style="font-size:12px; color:#8c96ad; margin-bottom:10px;">Min: <b>$20</b> • Max: <b>$50,000</b> • Fee: <b>0.35%</b> • 100% Anonymous Wallet</p>
+
+      <div class="item" style="border-color:#2196f3;">
+        <b style="font-size:12px; color:#2196f3;">💳 Buy USDT with Visa / Mastercard (No Bank Details Exposed)</b>
+        <p style="font-size:11px; color:#aaa; margin:4px 0;">Copy the official USDT wallet below, buy USDT with your card on Transak/MoonPay to this address, then paste your Transaction Hash below.</p>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <a href="https://transak.com" target="_blank" style="flex:1; text-align:center; background:#2196f3; color:white; text-decoration:none; padding:8px; border-radius:7px; font-size:12px; font-weight:bold;">Buy via Transak ↗</a>
+          <a href="https://moonpay.com" target="_blank" style="flex:1; text-align:center; background:#7b61ff; color:white; text-decoration:none; padding:8px; border-radius:7px; font-size:12px; font-weight:bold;">Buy via MoonPay ↗</a>
+        </div>
+      </div>
+
+      <select id="depMethod" onchange="updateDepositWallet()">
+        <option value="USDT (BEP-20)">USDT (BNB Smart Chain / BEP-20)</option>
+        <option value="USDT (TRC-20)">USDT (TRON / TRC-20)</option>
+        <option value="USDT (ERC-20)">USDT (Ethereum / ERC-20)</option>
+      </select>
+      <div class="item" style="border-color:#F0B90B;">
+        <div style="font-size:11px; color:#F0B90B;">Official Anonymous Deposit Address (Tap to Copy):</div>
+        <div id="depWalletAddr" onclick="copyDepAddr()" style="font-size:12px; font-weight:bold; word-break:break-all; margin-top:4px; cursor:pointer; color:#0faf59;">0x71E1F1632d7F74CE51dBfFf39ba200f2Cf2f94C9</div>
+      </div>
+      <input id="depAmt" type="number" placeholder="Enter Deposit Amount ($20 - $50,000)">
+      <input id="depTx" type="text" placeholder="Paste Blockchain Transaction Hash (TxID)">
+      <label style="font-size:12px; color:#2196f3; font-weight:bold;">Upload Payment Screenshot:</label>
+      <input id="depScreenshot" type="file" accept="image/*" onchange="previewDepImg(this)">
+      <img id="depPreviewImg" style="display:none; max-width:100%; max-height:120px; border-radius:8px; margin-top:6px;">
+      <button id="confirmDepBtn" class="submit" onclick="confirmDeposit()">Verify Hash & Credit USDT</button>
+    </div></div>
+    <div id="withdraw" style="display:none;"><div class="box">
+      <div style="background:#F0B90B22; border:1px solid #F0B90B; color:#F0B90B; padding:10px; border-radius:10px; font-size:12px; margin-bottom:10px; font-weight:bold;">
+        ⏳ Processing Time Notice: Withdrawals are verified manually for security and may take up to 24 to 48 hours maximum to reach your wallet.
+      </div>
+      <h3 style="margin-bottom:6px;">💸 Withdraw Live Balance</h3>
+      <p style="font-size:12px; color:#8c96ad; margin-bottom:8px;">Minimum: <b>$50</b> • Service Fee: <b>0.35%</b></p>
+      <select id="withMethod">
+        <option value="USDT (BEP-20)">USDT (BEP-20)</option>
+        <option value="USDT (TRC-20)">USDT (TRC-20)</option>
+        <option value="USDT (ERC-20)">USDT (ERC-20)</option>
+      </select>
+      <input id="withAddr" type="text" placeholder="Your Personal Receiving Wallet Address">
+      <input id="withAmt" type="number" min="50" placeholder="Enter Withdraw Amount (Min $50)">
+
+      <div class="item" style="border-color:#F0B90B; margin-top:8px;">
+        <b style="color:#F0B90B; font-size:13px;">🪪 Identity Verification (KYC)</b>
+        <p style="font-size:11px; color:#aaa; margin:4px 0;">Enter your ID Number and upload ID Photo + Selfie holding today's date.</p>
+        <input id="kycIdNum" type="text" placeholder="CNIC / Passport / National ID Number">
+        <label style="font-size:11px; color:#2196f3; font-weight:bold;">1. ID Card / Passport Photo:</label>
+        <input id="kycIdFile" type="file" accept="image/*" onchange="previewKycImg(this, 'kycIdPreview', 'id')">
+        <img id="kycIdPreview" style="display:none; max-width:100%; max-height:110px; border-radius:6px;">
+        <label style="font-size:11px; color:#0faf59; font-weight:bold; display:block; margin-top:6px;">2. Selfie with ID & Today's Date:</label>
+        <input id="kycSelfieFile" type="file" accept="image/*" onchange="previewKycImg(this, 'kycSelfiePreview', 'selfie')">
+        <img id="kycSelfiePreview" style="display:none; max-width:100%; max-height:110px; border-radius:6px;">
+      </div>
+      <button class="submit" onclick="doWithdraw()">Submit Withdrawal Request</button>
+    </div></div>
+
+    <div id="profile" style="display:none;"><div class="box">
+      <div class="item" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <b id="profEmail" style="font-size:14px;">user@email.com</b>
+          <div style="font-size:11px; color:#0faf59; margin-top:2px;">● Verified QXProTrade Member</div>
+        </div>
+        <button onclick="show('withdraw')" style="background:#2196f3; color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px;">💸 Withdraw</button>
+      </div>
+
+      <div class="item" style="border-color:#F0B90B;">
+        <b style="color:#F0B90B;">🎁 20-Level Referral Network</b>
+        <p style="font-size:11px; color:#ccc; margin:4px 0;">Earn <b>$1.00</b> on Level 1 (direct deposit) + <b>$0.10</b> on every referral from Level 2 up to Level 20!</p>
+        <div id="refLockedMsg" style="background:#ff3d3d22; border:1px solid #ff3d3d; color:#ffab00; padding:9px; border-radius:8px; font-size:12px; margin-top:6px;">
+          🔒 <b>Referral Locked:</b> Make your first deposit ($20 - $50,000) to unlock your referral link!
+        </div>
+        <div id="refUnlockedBox" style="display:none; margin-top:6px;">
+          <div style="font-size:12px; color:#0faf59;">✅ Active Network Referrals: <b id="profRefCount">0</b></div>
+          <input id="refLinkInput" type="text" readonly style="font-size:11px;">
+          <button class="submit" onclick="copyRefLink()" style="background:#2196f3; padding:9px; font-size:13px;">📋 Copy Referral Link</button>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 8px; color:#F0B90B;">📜 Account & Trade History</h4>
+      <div id="historyList"></div>
+
+      <button onclick="logoutUser()" style="width:100%; background:#ff3d3d22; color:#ff6b6b; border:1px solid #ff3d3d; padding:11px; border-radius:10px; font-weight:bold; margin-top:12px;">Sign Out</button>
+
+      <div id="secretAdminBox" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed #2e374d;">
+        <button onclick="show('adminPanel')" style="width:100%; background:#0faf59; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold;">🛡️ Open Admin Dashboard</button>
+      </div>
+    </div></div>
+
+    <div id="adminPanel" style="display:none;"><div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#0faf59;">🛡️ QXProTrade Admin</h3>
+        <button onclick="loadAdminData()" style="background:#2196f3; color:white; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:bold;">↻ Refresh</button>
+      </div>
+      <div class="item" style="border-color:#F0B90B;">
+        <span style="font-size:12px; color:#8c96ad;">Total Platform Fee Earnings (0.35% Dep/With):</span>
+        <div style="font-size:20px; font-weight:900; color:#F0B90B;">$<span id="adminTotalFees">0.00</span> USDT</div>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button onclick="showAdmTab('admUsers')" style="flex:1; padding:8px; border-radius:8px; border:none; background:#0faf59; color:white; font-size:11px; font-weight:bold;">👥 Users</button>
+        <button onclick="showAdmTab('admDeposits')" style="flex:1; padding:8px; border-radius:8px; border:none; background:#1e2638; color:white; font-size:11px; font-weight:bold;">📸 Deposits</button>
+        <button onclick="showAdmTab('admWithdraws')" style="flex:1; padding:8px; border-radius:8px; border:none; background:#1e2638; color:white; font-size:11px; font-weight:bold;">💸 Withdraws</button>
+      </div>
+      <div id="admUsers"></div>
+      <div id="admDeposits" style="display:none;"></div>
+      <div id="admWithdraws" style="display:none;"></div>
+    </div></div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="show('trade')"><span class="ico">📈</span><span>Trade</span></button>
+      <button class="nav-btn" onclick="show('market')"><span class="ico">📊</span><span>Markets</span></button>
+      <button class="nav-btn" onclick="show('qxWallet')"><span class="ico">👛</span><span>Wallet</span></button>
+      <button class="nav-btn" onclick="show('withdraw')"><span class="ico">💸</span><span>Withdraw</span></button>
+      <button class="nav-btn" onclick="show('profile')"><span class="ico">👤</span><span>Profile</span></button>
+      <button id="adminNavBtn" class="nav-btn" onclick="show('adminPanel')" style="display:none; color:#0faf59;"><span class="ico">🛡️</span><span>Admin</span></button>
+    </div>
+  </div>
+<script>window.onerror = function(m, u, l) { alert("Error Line " + l + ": " + m); };</script>
+  <script src="app.js"></script>
+</body>
+</html>
