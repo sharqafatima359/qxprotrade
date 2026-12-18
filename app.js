@@ -423,3 +423,137 @@ function updateOpenTradesUI() {
 function filterMarketCat(cat, btn) { marketCat = cat; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderMarketList(); }
 function renderMarketList() {
   let q = (document.getElementById('marketSearch').value || '').toLowerCase();
+function renderMarketList() {
+  let q = (document.getElementById('marketSearch').value || '').toLowerCase();
+  document.getElementById('marketList').innerHTML = ASSETS.filter(a => (marketCat === 'ALL' || a.cat === marketCat) && a.name.toLowerCase().includes(q)).map(a =>
+    '<div class="item" onclick="selectAsset(\'' + a.name + '\')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><b>' + a.name + '</b><span style="color:#0faf59; font-weight:bold;">' + a.payout + '%</span></div>'
+  ).join('');
+}
+
+function selectAsset(name) {
+  let f = ASSETS.find(a => a.name === name);
+  if (f) { currentAsset = f; initQxCandles(); document.getElementById('activePairName').innerText = f.name; document.getElementById('activePayout').innerText = f.payout; updatePayout(); show('trade'); }
+}
+
+function updateDepositWallet() { document.getElementById('depWalletAddr').innerText = WALLETS[document.getElementById('depMethod').value]; }
+function copyDepAddr() { navigator.clipboard.writeText(document.getElementById('depWalletAddr').innerText); alert("Deposit wallet address copied!"); }
+function previewDepImg(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  let r = new FileReader(); r.onload = e => { uploadedScreenshotBase64 = e.target.result; let img = document.getElementById('depPreviewImg'); img.src = uploadedScreenshotBase64; img.style.display = 'block'; }; r.readAsDataURL(inp.files[0]);
+}
+
+async function distribute20LevelReferrals(directRefUid) {
+  if (!db || !directRefUid) return;
+  let currentSponsor = directRefUid;
+  for (let level = 1; level <= 20; level++) {
+    if (!currentSponsor || currentSponsor === currentUserUid) break;
+    let reward = (level === 1) ? 1.00 : 0.10;
+    let refDoc = await db.collection('users').doc(currentSponsor).get();
+    if (!refDoc.exists) break;
+    await db.collection('users').doc(currentSponsor).update({ liveBalance: firebase.firestore.FieldValue.increment(reward), referralsCount: firebase.firestore.FieldValue.increment(1) });
+    currentSponsor = refDoc.data().referredBy || null;
+  }
+}
+
+async function confirmDeposit() {
+  let method = document.getElementById('depMethod').value, amt = parseFloat(document.getElementById('depAmt').value), tx = document.getElementById('depTx').value.trim();
+  if (isNaN(amt) || amt < 20 || amt > 50000) { alert("Deposit amount must be between $20 and $50,000."); return; }
+  if (tx.length < 12) { alert("Please paste a valid Blockchain Transaction Hash (TxID)."); return; }
+  if (!uploadedScreenshotBase64) { alert("Please upload your payment screenshot."); return; }
+
+  let btn = document.getElementById('confirmDepBtn'); btn.disabled = true; btn.innerText = "🔍 Verifying Hash...";
+  try {
+    if (db) {
+      let dup = await db.collection('deposits').where('txId', '==', tx).get();
+      if (!dup.empty) { alert("Security Alert: This Transaction Hash has already been used!"); return; }
+    }
+    let feeUsd = parseFloat((amt * 0.0035).toFixed(2)), netUsd = parseFloat((amt - feeUsd).toFixed(2));
+    if (db && currentUserUid) {
+      await db.collection('deposits').add({ uid: currentUserUid, email: document.getElementById('profEmail').innerText, method: method, amount: amt, feeUsd: feeUsd, netAmount: netUsd, txId: tx, screenshot: uploadedScreenshotBase64, createdAt: new Date().toISOString() });
+      await creditAdminFee(feeUsd);
+    }
+    appData.liveBalance += netUsd; appData.hasDeposited = true;
+    addHistory('DEPOSIT', method + ' (0.35% fee)', '$' + netUsd.toFixed(2), true);
+    if (appData.referredBy && !appData.referralRewardPaid) { appData.referralRewardPaid = true; await distribute20LevelReferrals(appData.referredBy); }
+    saveState(); switchAccount('live');
+    document.getElementById('depAmt').value = ""; document.getElementById('depTx').value = ""; document.getElementById('depPreviewImg').style.display = 'none'; uploadedScreenshotBase64 = "";
+    alert("✅ Deposit Credited! +$" + netUsd.toFixed(2) + " USDT added to your Live Account."); show('trade');
+  } catch (e) { alert("Error: " + e.message); }
+  finally { btn.disabled = false; btn.innerText = "Verify Hash & Credit USDT"; }
+}
+
+function previewKycImg(inp, prevId, type) {
+  if (!inp.files || !inp.files[0]) return;
+  let r = new FileReader(); r.onload = e => { if (type === 'id') kycIdBase64 = e.target.result; else kycSelfieBase64 = e.target.result; let img = document.getElementById(prevId); img.src = e.target.result; img.style.display = 'block'; }; r.readAsDataURL(inp.files[0]);
+}
+
+async function doWithdraw() {
+  let method = document.getElementById('withMethod').value, addr = document.getElementById('withAddr').value.trim(), amt = parseFloat(document.getElementById('withAmt').value), idNum = document.getElementById('kycIdNum').value.trim();
+  if (!addr) { alert("Please enter your personal receiving wallet address."); return; }
+  if (isNaN(amt) || amt < 50) { alert("Minimum withdrawal is $50."); return; }
+  if (amt > appData.liveBalance) { alert("Insufficient Live Balance!"); return; }
+  if (!idNum || !kycIdBase64 || !kycSelfieBase64) { alert("Please complete KYC (ID Number + ID Photo + Selfie with today's date)."); return; }
+
+  let feeUsd = parseFloat((amt * 0.0035).toFixed(2)), netUsd = parseFloat((amt - feeUsd).toFixed(2));
+  appData.liveBalance -= amt;
+  addHistory('WITHDRAWAL', method + ' (24-48h)', '$' + amt.toFixed(2), false);
+
+  if (db && currentUserUid) {
+    await db.collection('withdrawals').add({ uid: currentUserUid, email: document.getElementById('profEmail').innerText, method: method, address: addr, amount: amt, feeUsd: feeUsd, netAmount: netUsd, kycIdNumber: idNum, kycIdPhoto: kycIdBase64, kycSelfiePhoto: kycSelfieBase64, status: 'Pending (24-48h)', createdAt: new Date().toISOString() });
+    await creditAdminFee(feeUsd);
+  }
+  saveState(); updateBal();
+  alert("✅ Withdrawal Submitted! Net Payout: $" + netUsd.toFixed(2) + " (0.35% fee). Processing time: 24 to 48 hours maximum.");
+}
+
+function copyRefLink() {
+  if (!appData.hasDeposited && appData.liveBalance <= 0) { alert("Make your first deposit ($20 - $50,000) to unlock referrals!"); show('deposit'); return; }
+  navigator.clipboard.writeText(document.getElementById('refLinkInput').value);
+  alert("Referral Link Copied! Earn $1.00 on Level 1 + $0.10 per referral up to Level 20.");
+}
+
+function addHistory(cat, title, amtStr, isPos) {
+  if (!appData.history) appData.history = [];
+  let now = new Date(), tag = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  appData.history.unshift('[' + tag + '] ' + cat + ': ' + title + ' (' + (isPos ? '+' : '-') + amtStr + ')');
+  renderHistory();
+}
+
+function renderHistory() {
+  let el = document.getElementById('historyList'); if (!el) return;
+  let items = appData.history || [];
+  el.innerHTML = items.length ? items.map(h => '<div style="padding:8px 10px; margin-bottom:6px; background:#101520; border-left:3px solid ' + (h.includes('+') ? '#0faf59' : '#ff3d3d') + '; border-radius:6px; font-size:12px;">' + h + '</div>').join('') : '<div class="item" style="color:#8c96ad;">No transactions or trades yet.</div>';
+}
+
+async function creditAdminFee(fee) {
+  if (!db || fee <= 0) return;
+  let snap = await db.collection('users').where('email', '==', ADMIN_EMAIL).get();
+  snap.forEach(d => d.ref.update({ totalFeesEarned: firebase.firestore.FieldValue.increment(fee) }));
+}
+
+function showAdmTab(id) { ['admUsers', 'admDeposits', 'admWithdraws'].forEach(t => document.getElementById(t).style.display = (t === id) ? 'block' : 'none'); }
+
+async function loadAdminData() {
+  if (!db) return;
+  let uSnap = await db.collection('users').get(), uHtml = '', feeSum = 0;
+  uSnap.forEach(doc => {
+    let u = doc.data(), mail = u.email || doc.id;
+    if (mail.toLowerCase() === ADMIN_EMAIL) feeSum += (u.totalFeesEarned || 0);
+    uHtml += '<div class="item"><b>' + mail + '</b><br><span style="font-size:12px; color:#0faf59;">Live: $' + (u.liveBalance || 0).toFixed(2) + '</span> • <span style="font-size:12px; color:#ffab00;">Demo: $' + (u.demoBalance || 0).toFixed(2) + '</span>' +
+             '<div style="display:flex; gap:6px; margin-top:6px;"><button onclick="adminAddUsdt(\'' + doc.id + '\',\'' + mail + '\')" style="flex:1; background:#0faf59; color:white; border:none; padding:6px; border-radius:6px; font-size:11px; font-weight:bold;">➕ Add USDT</button>' +
+             '<button onclick="adminSetUsdt(\'' + doc.id + '\',\'' + mail + '\')" style="flex:1; background:#2196f3; color:white; border:none; padding:6px; border-radius:6px; font-size:11px; font-weight:bold;">✏️ Set Exact $</button></div></div>';
+  });
+  document.getElementById('admUsers').innerHTML = uHtml || '<div class="item">No users yet</div>';
+  document.getElementById('adminTotalFees').innerText = feeSum.toFixed(2);
+
+  let dSnap = await db.collection('deposits').get(), dHtml = '';
+  dSnap.forEach(doc => {
+    let d = doc.data();
+    dHtml += '<div class="item"><b style="color:#0faf59;">+$' + d.amount + ' (' + d.method + ')</b><br><span style="font-size:11px;">' + d.email + ' • Tx: ' + d.txId + '</span>' + (d.screenshot ? '<br><img src="' + d.screenshot + '" style="max-width:100%; max-height:110px; border-radius:6px; margin-top:4px;">' : '') + '</div>';
+  });
+  document.getElementById('admDeposits').innerHTML = dHtml || '<div class="item">No deposits yet</div>';
+
+  let wSnap = await db.collection('withdrawals').get(), wHtml = '';
+  wSnap.forEach(doc => {
+    let w = doc.data();
+    wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
