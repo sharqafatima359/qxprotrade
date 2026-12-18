@@ -557,3 +557,23 @@ async function loadAdminData() {
   wSnap.forEach(doc => {
     let w = doc.data();
     wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
+    wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
+             (w.kycIdPhoto ? '<br><img src="' + w.kycIdPhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;"> ' : '') +
+             (w.kycSelfiePhoto ? '<img src="' + w.kycSelfiePhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;">' : '') + '</div>';
+  });
+  document.getElementById('admWithdraws').innerHTML = wHtml || '<div class="item">No withdrawals yet</div>';
+}
+
+async function adminAddUsdt(uid, email) {
+  let amt = parseFloat(prompt("Enter USDT amount to add to " + email + ":"));
+  if (isNaN(amt) || amt <= 0) return;
+  await db.collection('users').doc(uid).update({ liveBalance: firebase.firestore.FieldValue.increment(amt) });
+  alert("+$" + amt.toFixed(2) + " USDT added to " + email + "!"); loadAdminData();
+}
+
+async function adminSetUsdt(uid, email) {
+  let amt = parseFloat(prompt("Enter new total Live Balance ($) for " + email + ":"));
+  if (isNaN(amt) || amt < 0) return;
+  await db.collection('users').doc(uid).update({ liveBalance: amt });
+  alert(email + "'s Live Balance is now set to $" + amt.toFixed(2) + "!"); loadAdminData();
+}
