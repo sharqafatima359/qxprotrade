@@ -1,6 +1,6 @@
 const firebaseConfig = {
   apiKey: "AIzaSyBLMvqvI0kjL1HOAh-d3G9DQjraGkp9OQ4",
-  authDomain: "https://firebaseapp.com",
+    authDomain: "https://firebaseapp.com",
   projectId: "quotex-bb15e",
   storageBucket: "quotex-bb15e.firebasestorage.app",
   messagingSenderId: "378603471749",
@@ -88,14 +88,11 @@ async function handleAuthSubmit() {
     }
   } catch (e) { alert(e.message); }
 }
-
 async function loginWithGoogle() {
   try {
-    let res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    enterApp(res.user);
+    await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
   } catch (e) { alert(e.message); }
 }
-
 if (auth) auth.onAuthStateChanged(u => { if (u) enterApp(u); });
 
 async function enterApp(user) {
