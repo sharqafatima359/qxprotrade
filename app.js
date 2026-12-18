@@ -183,3 +183,109 @@ function createPrivateWallet() {
 
 function renderPrivateWalletUI() {
   let w = getLocalPrivateWallet();
+function renderPrivateWalletUI() {
+  let w = getLocalPrivateWallet();
+  document.getElementById('walletSetupBox').style.display = w ? 'none' : 'block';
+  document.getElementById('walletMainBox').style.display = w ? 'block' : 'none';
+  if (!w) return;
+  document.getElementById('userPublicAddr').innerText = w.publicAddress;
+  if (!appData.coinBalances) appData.coinBalances = { BTC: 0, ETH: 0, BNB: 0, SOL: 0, TRX: 0 };
+
+  document.getElementById('coinPortfolioList').innerHTML = WALLET_COINS.map(c => {
+    let units = (c.sym === 'USDT') ? (appData.liveBalance || 0) : (appData.coinBalances[c.sym] || 0);
+    return '<div class="item" style="display:flex; justify-content:space-between; align-items:center;">' +
+           '<div><b>' + c.icon + ' ' + c.sym + '</b><div style="font-size:11px; color:#8c96ad;">' + c.name + '</div></div>' +
+           '<div style="text-align:right;"><b>' + units.toFixed(c.sym === 'USDT' ? 2 : 5) + ' ' + c.sym + '</b><div style="font-size:11px; color:#0faf59;">$' + (units * c.price).toFixed(2) + '</div></div></div>';
+  }).join('');
+}
+
+function copyUserWalletAddr() { navigator.clipboard.writeText(document.getElementById('userPublicAddr').innerText); alert("Public Wallet Address Copied!"); }
+function revealMyPhrase() {
+  let w = getLocalPrivateWallet(), box = document.getElementById('myPhraseBox');
+  if (!w) return;
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  box.innerText = w.localPhrase;
+}
+
+function executeCoinSwap() {
+  let fromSym = document.getElementById('swapFromCoin').value, toSym = document.getElementById('swapToCoin').value;
+  let usd = parseFloat(document.getElementById('swapUsdAmt').value);
+  if (fromSym === toSym) { alert("Select two different coins."); return; }
+  if (isNaN(usd) || usd <= 0) { alert("Enter a valid USD amount."); return; }
+  if (!appData.coinBalances) appData.coinBalances = { BTC: 0, ETH: 0, BNB: 0, SOL: 0, TRX: 0 };
+
+  let fCoin = WALLET_COINS.find(c => c.sym === fromSym), tCoin = WALLET_COINS.find(c => c.sym === toSym);
+  let avail = (fromSym === 'USDT') ? appData.liveBalance : (appData.coinBalances[fromSym] || 0);
+  let need = usd / fCoin.price;
+  if (avail < need) { alert("Insufficient " + fromSym + " balance!"); return; }
+
+  if (fromSym === 'USDT') appData.liveBalance -= usd; else appData.coinBalances[fromSym] -= need;
+  let got = usd / tCoin.price;
+  if (toSym === 'USDT') appData.liveBalance += usd; else appData.coinBalances[toSym] = (appData.coinBalances[toSym] || 0) + got;
+
+  addHistory("WALLET SWAP", need.toFixed(4) + " " + fromSym + " → " + got.toFixed(4) + " " + toSym, "$" + usd.toFixed(2), true);
+  saveState(); updateBal(); renderPrivateWalletUI();
+  document.getElementById('swapUsdAmt').value = "";
+  alert("✅ Swapped $" + usd.toFixed(2) + " from " + fromSym + " to " + toSym + "!");
+}
+
+function getTfSeconds(tf) {
+  return { '5s': 5, '15s': 15, '30s': 30, '1m': 60, '2m': 120, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 }[tf] || 60;
+}
+function formatQxClock(s) {
+  let h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h > 0 ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function initQxCandles() {
+  qxCandles = [];
+  let p = currentAsset.base, mult = Math.max(1, Math.sqrt(getTfSeconds(qxCandleTf) / 15)), step = currentAsset.step * 3 * mult;
+  for (let i = 0; i < 32; i++) {
+    let o = p, c = o + (Math.random() - 0.48) * step;
+    qxCandles.push({ o: o, c: c, h: Math.max(o, c) + Math.random() * step * 0.7, l: Math.min(o, c) - Math.random() * step * 0.7 });
+    p = c;
+  }
+  currentPrice = p; displayPrice = p;
+}
+function closeAllQxMenus() { document.querySelectorAll('.qx-pop-menu').forEach(m => m.style.display = 'none'); }
+function toggleQxMenu(id) { let el = document.getElementById(id), open = el.style.display === 'block'; closeAllQxMenus(); el.style.display = open ? 'none' : 'block'; }
+function setCandleTf(tf) { qxCandleTf = tf; qxCandleTick = 0; document.getElementById('tfActiveBtn').innerText = tf; closeAllQxMenus(); initQxCandles(); }
+function setQxChartType(t) { qxChartType = t; closeAllQxMenus(); }
+function toggleQxIndicator(k, v) { qxIndicators[k] = v; }
+function toggleTradesDrawer() { let d = document.getElementById('qxTradesDrawer'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; }
+function startQxDraw(m) { qxDrawMode = m; qxTrendStart = null; closeAllQxMenus(); alert(m === 'HLINE' ? "Tap anywhere on the chart to place a Horizontal Line." : "Tap 2 points on the chart to draw a Trend Line."); }
+function clearQxDrawings() { qxDrawings = []; qxDrawMode = null; closeAllQxMenus(); }
+function handleChartCanvasClick(e) {
+  if (!qxDrawMode) { closeAllQxMenus(); return; }
+  let r = document.getElementById('qxChartCanvas').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (qxDrawMode === 'HLINE') { qxDrawings.push({ type: 'HLINE', yRatio: y }); qxDrawMode = null; }
+  else if (qxDrawMode === 'TREND') {
+    if (!qxTrendStart) qxTrendStart = { x: x, y: y };
+    else { qxDrawings.push({ type: 'TREND', x1: qxTrendStart.x, y1: qxTrendStart.y, x2: x, y2: y }); qxTrendStart = null; qxDrawMode = null; }
+  }
+}
+
+let smoothStarted = false;
+function startSmoothEngine() {
+  if (smoothStarted) return;
+  smoothStarted = true;
+  setInterval(() => {
+    let tfSec = getTfSeconds(qxCandleTf), mult = Math.max(1, Math.sqrt(tfSec / 30));
+    currentPrice += (Math.random() - 0.495) * currentAsset.step * mult;
+    document.getElementById('livePriceDisplay').innerText = currentPrice.toFixed(currentAsset.dec);
+    qxCandleTick++;
+    let last = qxCandles[qxCandles.length - 1];
+    if (qxCandleTick % tfSec === 0) { qxCandles.shift(); qxCandles.push({ o: currentPrice, c: currentPrice, h: currentPrice, l: currentPrice }); }
+    else { last.c = currentPrice; if (currentPrice > last.h) last.h = currentPrice; if (currentPrice < last.l) last.l = currentPrice; }
+    updateOpenTradesUI();
+  }, 1000);
+
+  function renderLoop() {
+    displayPrice += (currentPrice - displayPrice) * 0.14;
+    if (qxCandles.length) {
+      let last = qxCandles[qxCandles.length - 1]; last.c = displayPrice;
+      if (displayPrice > last.h) last.h = displayPrice; if (displayPrice < last.l) last.l = displayPrice;
+    }
+    drawQxChart(); requestAnimationFrame(renderLoop);
+  }
+  requestAnimationFrame(renderLoop);
+}
