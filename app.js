@@ -180,8 +180,6 @@ function createPrivateWallet() {
   renderPrivateWalletUI();
   alert("✅ Private Wallet Created on Your Device! Tap 'Show My 12-Word Backup Phrase' and save it safely.");
 }
-
-function renderPrivateWalletUI() {
   let w = getLocalPrivateWallet();
 function renderPrivateWalletUI() {
   let w = getLocalPrivateWallet();
@@ -423,8 +421,7 @@ function updateOpenTradesUI() {
 function filterMarketCat(cat, btn) { marketCat = cat; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderMarketList(); }
 function renderMarketList() {
   let q = (document.getElementById('marketSearch').value || '').toLowerCase();
-function renderMarketList() {
-  let q = (document.getElementById('marketSearch').value || '').toLowerCase();
+ let q = (document.getElementById('marketSearch').value || '').toLowerCase();
   document.getElementById('marketList').innerHTML = ASSETS.filter(a => (marketCat === 'ALL' || a.cat === marketCat) && a.name.toLowerCase().includes(q)).map(a =>
     '<div class="item" onclick="selectAsset(\'' + a.name + '\')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><b>' + a.name + '</b><span style="color:#0faf59; font-weight:bold;">' + a.payout + '%</span></div>'
   ).join('');
@@ -486,8 +483,6 @@ function previewKycImg(inp, prevId, type) {
   if (!inp.files || !inp.files[0]) return;
   let r = new FileReader(); r.onload = e => { if (type === 'id') kycIdBase64 = e.target.result; else kycSelfieBase64 = e.target.result; let img = document.getElementById(prevId); img.src = e.target.result; img.style.display = 'block'; }; r.readAsDataURL(inp.files[0]);
 }
-
-async function doWithdraw() {
   let method = document.getElementById('withMethod').value, addr = document.getElementById('withAddr').value.trim(), amt = parseFloat(document.getElementById('withAmt').value), idNum = document.getElementById('kycIdNum').value.trim();
   if (!addr) { alert("Please enter your personal receiving wallet address."); return; }
   if (isNaN(amt) || amt < 50) { alert("Minimum withdrawal is $50."); return; }
