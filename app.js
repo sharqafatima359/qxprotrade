@@ -421,7 +421,6 @@ function updateOpenTradesUI() {
 function filterMarketCat(cat, btn) { marketCat = cat; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderMarketList(); }
 function renderMarketList() {
   let q = (document.getElementById('marketSearch').value || '').toLowerCase();
- let q = (document.getElementById('marketSearch').value || '').toLowerCase();
   document.getElementById('marketList').innerHTML = ASSETS.filter(a => (marketCat === 'ALL' || a.cat === marketCat) && a.name.toLowerCase().includes(q)).map(a =>
     '<div class="item" onclick="selectAsset(\'' + a.name + '\')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><b>' + a.name + '</b><span style="color:#0faf59; font-weight:bold;">' + a.payout + '%</span></div>'
   ).join('');
