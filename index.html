@@ -133,7 +133,6 @@
             <button onclick="setCandleTf('1d')" style="background:#2b354b; color:white; border:none; padding:7px 0; border-radius:6px; font-size:11px; font-weight:bold;">1d</button>
           </div>
         </div>
-
         <div id="qxDrawMenu" class="qx-pop-menu" style="display:none; position:absolute; top:48px; left:46px; background:#1e2636; border:1px solid #3c475c; border-radius:10px; padding:10px; z-index:30; width:190px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:11px; color:#9aa3b8;"><b>Drawing Tools</b><span onclick="closeAllQxMenus()" style="cursor:pointer; color:white;">✕</span></div>
           <button onclick="startQxDraw('HLINE')" style="width:100%; text-align:left; background:#2b354b; color:white; border:none; padding:8px; border-radius:6px; font-size:12px; margin-bottom:5px;">➖ Horizontal Line</button>
@@ -157,6 +156,60 @@
           <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px; margin-bottom:5px;"><span>🟠 RSI (14)</span><input type="checkbox" onchange="toggleQxIndicator('RSI', this.checked)" style="width:auto; margin:0;"></label>
           <label style="display:flex; justify-content:space-between; align-items:center; background:#2b354b; padding:7px 9px; border-radius:6px; font-size:12px;"><span>🟢 MACD</span><input type="checkbox" onchange="toggleQxIndicator('MACD', this.checked)" style="width:auto; margin:0;"></label>
         </div>
+              </div>
+
+      <div id="qxTradesDrawer" style="display:none; background:#141926; border-top:1px solid #2b3446; padding:10px 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="color:#2196f3; font-size:13px;">💼 Active & Recent Trades</b>
+          <span onclick="toggleTradesDrawer()" style="color:#8c96ad; cursor:pointer; font-size:16px;">✕</span>
+        </div>
+        <div id="qxLiveTradesList" style="font-size:12px; color:#aaa;">No active trades right now.</div>
+      </div>
+
+      <div class="trade-panel">
+        <div class="pair-row">
+          <b onclick="show('market')" style="cursor:pointer; font-size:15px;"><span id="activePairName">🇪🇺🇺🇸 EUR/USD (OTC)</span> <span style="color:#F0B90B;"><span id="activePayout">92</span>% ⌄</span></b>
+          <span style="font-size:11px; color:#0faf59; font-weight:bold;">0% Trade Fee</span>
+        </div>
+
+        <div class="controls-grid">
+          <fieldset class="ctrl-box">
+            <legend>Timer</legend>
+            <select id="tradeSec" style="width:100%; background:transparent; color:white; border:none; outline:none; font-size:15px; font-weight:bold;">
+              <option value="5" style="background:#181d2a;">00:05</option>
+              <option value="15" style="background:#181d2a;">00:15</option>
+              <option value="30" style="background:#181d2a;">00:30</option>
+              <option value="60" selected style="background:#181d2a;">01:00</option>
+              <option value="120" style="background:#181d2a;">02:00</option>
+              <option value="300" style="background:#181d2a;">05:00</option>
+              <option value="900" style="background:#181d2a;">15:00</option>
+              <option value="3600" style="background:#181d2a;">01:00:00 (1h)</option>
+              <option value="14400" style="background:#181d2a;">04:00:00 (4h)</option>
+              <option value="86400" style="background:#181d2a;">24:00:00 (1d)</option>
+            </select>
+          </fieldset>
+          <fieldset class="ctrl-box">
+            <legend>Investment</legend>
+            <div class="invest-row">
+              <button class="step-btn" onclick="changeAmt(-1)">-</button>
+              <div><input id="amt" type="number" value="1" oninput="updatePayout()" style="width:48px; background:transparent; border:none; color:white; font-size:15px; font-weight:bold; text-align:center;"><b>$</b></div>
+              <button class="step-btn" onclick="changeAmt(1)">+</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#8c96ad; margin-bottom:6px;">
+          <span>Live Price: <b id="livePriceDisplay" style="color:#0faf59;">1.08450</b></span>
+          <span>Payout: <b style="color:white;"><span id="payoutDisplay">1.92</span> $</b></span>
+        </div>
+
+        <div class="action-btns">
+          <button class="buy" onclick="executeTrade('BUY')"><span>Buy</span><span>↑</span></button>
+          <button class="sell" onclick="executeTrade('SELL')"><span>Sell</span><span>↓</span></button>
+        </div>
+        <p id="result" style="text-align:center; font-weight:bold; margin-top:8px; font-size:13px;"></p>
+      </div>
+    </div>
     <div id="market" style="display:none;"><div class="box">
       <h3 style="margin-bottom:8px;">📊 Global Markets & 24/7 OTC</h3>
       <input id="marketSearch" type="text" placeholder="Search pair (e.g. BTC, Gold, EUR/USD, NASDAQ)..." oninput="renderMarketList()">
