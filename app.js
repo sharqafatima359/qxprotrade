@@ -544,13 +544,20 @@ async function loadAdminData() {
     dHtml += '<div class="item"><b style="color:#0faf59;">+$' + d.amount + ' (' + d.method + ')</b><br><span style="font-size:11px;">' + d.email + ' • Tx: ' + d.txId + '</span>' + (d.screenshot ? '<br><img src="' + d.screenshot + '" style="max-width:100%; max-height:110px; border-radius:6px; margin-top:4px;">' : '') + '</div>';
   });
   document.getElementById('admDeposits').innerHTML = dHtml || '<div class="item">No deposits yet</div>';
-
   let wSnap = await db.collection('withdrawals').get(), wHtml = '';
   wSnap.forEach(doc => {
-    let w = doc.data();
-    wHtml += '<div class="item"><b style="color:#ff3d3d;">-' + w.amount + ' (Net: ' + w.netAmount + ')</b><br><span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br><span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
+    let w = doc.data(), st = w.status || 'Pending (24-48h)';
+    let isPaid = st.includes('Approved'), isRej = st.includes('Rejected');
+    wHtml += '<div class="item" style="border-color:' + (isPaid ? '#0faf59' : (isRej ? '#ff3d3d' : '#F0B90B')) + ';"><b style="color:#ff3d3d;">-$' + w.amount + ' (Net: $' + w.netAmount + ')</b>' +
+             '<span style="float:right; font-size:11px; font-weight:bold; color:' + (isPaid ? '#0faf59' : (isRej ? '#ff3d3d' : '#F0B90B')) + ';">' + st + '</span><br>' +
+             '<span style="font-size:11px;">' + w.email + ' • ' + w.method + ': ' + w.address + '</span><br>' +
+             '<span style="font-size:11px; color:#F0B90B;">ID: ' + w.kycIdNumber + '</span>' +
              (w.kycIdPhoto ? '<br><img src="' + w.kycIdPhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;"> ' : '') +
-             (w.kycSelfiePhoto ? '<img src="' + w.kycSelfiePhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;">' : '') + '</div>';
+             (w.kycSelfiePhoto ? '<img src="' + w.kycSelfiePhoto + '" style="max-width:48%; max-height:90px; border-radius:6px; margin-top:4px;">' : '') +
+             ((!isPaid && !isRej) ? '<div style="display:flex; gap:6px; margin-top:8px;">' +
+             '<button onclick="approveWithdraw(\'' + doc.id + '\',\'' + w.uid + '\',' + w.netAmount + ')" style="flex:1; background:#0faf59; color:white; border:none; padding:7px; border-radius:6px; font-size:11px; font-weight:bold;">✅ Approve (Paid)</button>' +
+             '<button onclick="rejectWithdraw(\'' + doc.id + '\',\'' + w.uid + '\',' + w.amount + ')" style="flex:1; background:#ff3d3d; color:white; border:none; padding:7px; border-radius:6px; font-size:11px; font-weight:bold;">❌ Reject & Refund</button></div>' : '') +
+             '</div>';
   });
   document.getElementById('admWithdraws').innerHTML = wHtml || '<div class="item">No withdrawals yet</div>';
 }
@@ -568,3 +575,96 @@ async function adminSetUsdt(uid, email) {
   await db.collection('users').doc(uid).update({ liveBalance: amt });
   alert(email + "'s Live Balance is now set to $" + amt.toFixed(2) + "!"); loadAdminData();
 }
+async function approveWithdraw(docId, uid, netAmt) {
+  await db.collection('withdrawals').doc(docId).update({ status: '✅ Approved & Paid' });
+  await db.collection('users').doc(uid).update({
+    history: firebase.firestore.FieldValue.arrayUnion('✅ WITHDRAWAL APPROVED: $' + netAmt + ' USDT aapke wallet mein bhej diye gaye hain!')
+  });
+  alert("✅ Withdrawal Paid mark ho gaya aur user ko message chala gaya!");
+  loadAdminData();
+}
+
+async function rejectWithdraw(docId, uid, fullAmt) {
+  await db.collection('withdrawals').doc(docId).update({ status: '❌ Rejected (Refunded)' });
+  await db.collection('users').doc(uid).update({
+    liveBalance: firebase.firestore.FieldValue.increment(fullAmt),
+    history: firebase.firestore.FieldValue.arrayUnion('❌ WITHDRAWAL REJECTED: $' + fullAmt + ' wapas aapke Live Balance mein add kar diye gaye hain.')
+  });
+  alert("❌ Withdrawal Reject aur $" + fullAmt + " wapas user ke balance mein add ho gaye!");
+  loadAdminData();
+}
+
+async function sendUserSupportMsg() {
+  let inp = document.getElementById('userChatInput'), msg = inp.value.trim();
+  if (!msg || !db || !currentUserUid) return;
+  inp.value = "";
+  let email = document.getElementById('profEmail').innerText;
+  await db.collection('support_chats').doc(currentUserUid).set({
+    email: email,
+    lastUpdated: new Date().toISOString(),
+    messages: firebase.firestore.FieldValue.arrayUnion({
+      sender: 'user',
+      text: msg,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    })
+  }, { merge: true });
+}
+
+function listenUserChat() {
+  if (!db || !currentUserUid) return;
+  db.collection('support_chats').doc(currentUserUid).onSnapshot(doc => {
+    let box = document.getElementById('userChatBox');
+    if (!box || !doc.exists) return;
+    let msgs = doc.data().messages || [];
+    box.innerHTML = msgs.map(m =>
+      '<div style="margin-bottom:6px; text-align:' + (m.sender === 'user' ? 'right' : 'left') + ';">' +
+      '<span style="display:inline-block; padding:6px 9px; border-radius:8px; background:' + (m.sender === 'user' ? '#2196f3' : '#0faf59') + '; color:white;">' +
+      '<b>' + (m.sender === 'admin' ? '🛡️ Admin: ' : '') + '</b>' + m.text +
+      ' <span style="font-size:9px; opacity:0.8;">' + (m.time || '') + '</span></span></div>'
+    ).join('');
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+async function sendAdminReply(uid) {
+  let inp = document.getElementById('admReply_' + uid), msg = inp.value.trim();
+  if (!msg || !db) return;
+  inp.value = "";
+  await db.collection('support_chats').doc(uid).set({
+    lastUpdated: new Date().toISOString(),
+    messages: firebase.firestore.FieldValue.arrayUnion({
+      sender: 'admin',
+      text: msg,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    })
+  }, { merge: true });
+}
+
+function loadAdminChats() {
+  if (!db) return;
+  db.collection('support_chats').onSnapshot(snap => {
+    let html = '';
+    snap.forEach(doc => {
+      let d = doc.data(), msgs = d.messages || [];
+      let msgHtml = msgs.slice(-6).map(m =>
+        '<div style="margin:4px 0; color:' + (m.sender === 'admin' ? '#0faf59' : '#fff') + ';"><b>' + (m.sender === 'admin' ? '🛡️ You: ' : '👤 User: ') + '</b>' + m.text + '</div>'
+      ).join('');
+      html += '<div class="item" style="border-color:#2196f3;"><b style="color:#F0B90B;">👤 ' + (d.email || doc.id) + '</b>' +
+              '<div style="background:#0b0e16; padding:7px; border-radius:6px; margin:6px 0; font-size:12px;">' + (msgHtml || 'No messages') + '</div>' +
+              '<div style="display:flex; gap:6px;"><input id="admReply_' + doc.id + '" type="text" placeholder="Reply to user..." style="margin:0; flex:1; padding:7px; font-size:12px;">' +
+              '<button onclick="sendAdminReply(\'' + doc.id + '\')" style="background:#0faf59; color:white; border:none; padding:0 12px; border-radius:6px; font-weight:bold; font-size:12px;">Reply</button></div></div>';
+    });
+    let el = document.getElementById('admChats');
+    if (el) el.innerHTML = html || '<div class="item">No support messages yet.</div>';
+  });
+}
+
+showAdmTab = function(id) {
+  ['admUsers', 'admDeposits', 'admWithdraws', 'admChats'].forEach(t => {
+    let el = document.getElementById(t);
+    if (el) el.style.display = (t === id) ? 'block' : 'none';
+  });
+  if (id === 'admChats') loadAdminChats();
+};
+
+setTimeout(() => { if (currentUserUid) listenUserChat(); }, 3000);
