@@ -2,12 +2,11 @@ const firebaseConfig = {
   apiKey: "AIzaSyBLMvqvI0kjL1HOAh-d3G9DQjraGkp9OQ4",
   authDomain: "quotex-bb15e" + ".firebaseapp.com",
   projectId: "quotex-bb15e",
-  storageBucket: "quotex-bb15e.firebasestorage.app",
+  storageBucket: "quotex-bb15e" + ".firebasestorage.app",
   messagingSenderId: "378603471749",
   appId: "1:378603471749:web:87e24a099c16b7e5eafaec",
   measurementId: "G-1XC5SDX0V3"
 };
-
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
