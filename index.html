@@ -3,42 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>QXProTrade — Institutional & Digital Options Trading</title>
+  <title>QXProTrade — Live & OTC Trading Platform</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; }
-    body { background: #141926; color: #fff; overflow-x: hidden; padding-bottom: 66px; }
-    svg.ico-svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #181d2a; border-bottom: 1px solid #242b3d; position: sticky; top: 0; z-index: 40; }
-    .acct-pill { background: #1e2638; border: 1px solid #2e384d; padding: 6px 11px; border-radius: 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .dep-btn { background: #0faf59; color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .bonus-strip { background: linear-gradient(90deg, #0b5d34, #0faf59); padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    body { background: #141926; color: #ffffff; overflow-x: hidden; padding-bottom: 56px; }
+    svg.ico-svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: #141926; position: sticky; top: 0; z-index: 40; }
+    .acct-pill { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+    .bell-wrap { position: relative; color: #7e889f; margin-left: 8px; cursor: pointer; }
+    .bell-badge { position: absolute; top: -5px; right: -13px; background: #ff3d3d; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 10px; }
+    .dep-btn { background: #0faf59; color: #fff; border: none; padding: 8px 16px; border-radius: 7px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .bonus-strip { background: #12492f; margin: 0 10px 4px; padding: 6px 12px; border-radius: 20px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
     .screen { display: none; }
     .screen.active { display: block; }
-    .item { background: #1b2232; border: 1px solid #283248; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    input, select, textarea { width: 100%; background: #0e131d; border: 1px solid #2b3446; color: #fff; padding: 10px; border-radius: 8px; margin-top: 6px; margin-bottom: 10px; font-size: 13px; outline: none; }
+    .item { background: #1c2230; border: 1px solid #2b3446; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    input, select, textarea { width: 100%; background: #141926; border: 1px solid #2b3446; color: #fff; padding: 10px; border-radius: 8px; margin-top: 6px; margin-bottom: 10px; font-size: 13px; outline: none; }
     .btn-primary { width: 100%; background: #0faf59; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
     .btn-blue { width: 100%; background: #2196f3; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .tf-btn { background: #2c3548; color: #fff; border: none; padding: 7px 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tf-btn { background: #283042; color: #fff; border: none; padding: 7px 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .tf-btn.active { background: #2196f3; }
-    .trade-panel { background: #181d2a; padding: 10px 12px; border-top: 1px solid #242b3d; }
+    .trade-panel { background: #1e2433; padding: 11px 12px 12px; border-top-left-radius: 14px; border-top-right-radius: 14px; }
     .pair-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .ctrl-box { border: 1px solid #2e384d; border-radius: 8px; padding: 4px 10px 8px; }
+    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+    .ctrl-box { border: 1px solid #353f54; border-radius: 8px; padding: 3px 10px 8px; cursor: pointer; }
     .ctrl-box legend { font-size: 11px; color: #8c96ad; padding: 0 4px; }
     .invest-row { display: flex; justify-content: space-between; align-items: center; }
-    .step-btn { width: 26px; height: 26px; border-radius: 50%; background: #252d3d; color: #fff; border: none; font-size: 16px; font-weight: bold; }
-    .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .buy { background: #0faf59; color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .sell { background: #ff3d3d; color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #181d2a; border-top: 1px solid #263044; display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50; }
-    .nav-btn { background: transparent; border: none; color: #8c96ad; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; position: relative; }
-    .nav-btn.active { color: #2196f3; font-weight: 700; }
-    .badge-dot { position: absolute; top: 6px; right: 24%; background: #2196f3; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 10px; }
-    .more-card { display: flex; justify-content: space-between; align-items: center; background: #212838; padding: 15px 14px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .step-btn { width: 25px; height: 25px; border-radius: 50%; background: #2c3548; color: #fff; border: none; font-size: 15px; font-weight: bold; }
+    .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .buy { background: #0faf59; color: #fff; border: none; padding: 13px 14px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .sell { background: #ff3d3d; color: #fff; border: none; padding: 13px 14px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #141926; border-top: 1px solid #222938; display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50; }
+    .nav-btn { background: transparent; border: none; color: #6c7791; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+    .nav-btn.active { color: #ffffff; }
+    .badge-dot { position: absolute; top: 8px; right: 26%; background: #ff3d3d; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 10px; }
+    .badge-dot.blue { background: #2196f3; }
+    .more-card { display: flex; justify-content: space-between; align-items: center; background: #1e2433; padding: 15px 14px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; font-weight: 700; font-size: 14px; }
     .pay-cat-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .pay-cat-btn { background: #1f2636; border: 1px solid #2e384d; color: #fff; padding: 10px 6px; border-radius: 8px; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .pay-cat-btn { background: #1e2433; border: 1px solid #2e384d; color: #fff; padding: 10px 6px; border-radius: 8px; font-size: 11px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
     .pay-cat-btn.active { background: #0faf59; border-color: #0faf59; }
-    .pay-card { background: #ffffff; color: #141926; border-radius: 10px; padding: 12px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .pay-card { background: #ffffff; color: #141926; border-radius: 10px; padding: 12px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .pay-card.maint { opacity: 0.72; background: #e8ecf2; }
   </style>
   <script>
@@ -49,21 +52,20 @@
 </head>
 <body>
 
-  <div id="authScreen" style="min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:24px; background:#0e131d;">
+  <div id="authScreen" style="min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:24px; background:#141926;">
     <div style="text-align:center; margin-bottom:24px;">
       <svg width="62" height="62" viewBox="0 0 64 64" style="margin:0 auto 10px; display:block;">
-        <defs><linearGradient id="qxGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0faf59"/><stop offset="100%" stop-color="#2196f3"/></linearGradient></defs>
-        <rect x="4" y="4" width="56" height="56" rx="14" fill="#161c29" stroke="url(#qxGrad)" stroke-width="2.5"/>
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#1e2433" stroke="#0faf59" stroke-width="2.5"/>
         <path d="M18 40 L28 28 L35 34 L46 20" fill="none" stroke="#0faf59" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         <polyline points="38,20 46,20 46,28" fill="none" stroke="#0faf59" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <h2 style="font-size:24px; font-weight:900; letter-spacing:-0.5px;">QXPro<span style="color:#0faf59;">Trade</span></h2>
+      <h2 style="font-size:24px; font-weight:900;">QXPro<span style="color:#0faf59;">Trade</span></h2>
       <p style="font-size:12px; color:#8c96ad; margin-top:4px;">Institutional Live & OTC Trading Terminal</p>
     </div>
-    <div style="background:#141926; border:1px solid #263044; border-radius:14px; padding:18px;">
+    <div style="background:#1e2433; border:1px solid #2b3446; border-radius:14px; padding:18px;">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
         <button id="tabSignIn" onclick="switchAuthTab('login')" style="padding:10px; border-radius:8px; border:none; background:#2196f3; color:#fff; font-weight:bold;">Sign In</button>
-        <button id="tabSignUp" onclick="switchAuthTab('reg')" style="padding:10px; border-radius:8px; border:none; background:#1e2638; color:#8c96ad; font-weight:bold;">Registration</button>
+        <button id="tabSignUp" onclick="switchAuthTab('reg')" style="padding:10px; border-radius:8px; border:none; background:#141926; color:#8c96ad; font-weight:bold;">Registration</button>
       </div>
       <input id="authEmail" type="email" placeholder="Email address">
       <input id="authPass" type="password" placeholder="Password (min 6 characters)">
@@ -75,67 +77,73 @@
 
   <div id="mainApp" style="display:none;">
     <div class="top-bar">
-      <div class="acct-pill" onclick="toggleAcctMenu()">
-        <svg class="ico-svg" style="color:#F0B90B;" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        <div>
-          <div id="acctModeLabel" style="font-size:10px; color:#F0B90B; font-weight:bold;">DEMO ACCOUNT ⌄</div>
-          <div style="font-size:14px; font-weight:900;">$<span id="topBalance">10000.00</span></div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="acct-pill" onclick="toggleAcctMenu()">
+          <span id="acctModeIcon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="#F0B90B"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+          </span>
+          <span id="acctModeLabel" style="font-size:13px; font-weight:800; color:#F0B90B;">DEMO</span>
+          <span style="font-size:14px; font-weight:900;">$<span id="topBalance">10000.00</span> <span style="color:#8c96ad;">⌄</span></span>
+        </div>
+        <div class="bell-wrap" onclick="show('signalsScreen')">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-badge">99+</span>
         </div>
       </div>
       <button onclick="openDepositHub()" class="dep-btn">Deposit</button>
     </div>
 
-    <div id="acctDropdown" style="display:none; position:fixed; top:56px; left:12px; right:12px; background:#1c2333; border:1px solid #323e57; border-radius:12px; padding:12px; z-index:60;">
-      <div onclick="setAccountMode('demo')" style="padding:10px; border-radius:8px; background:#252e42; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+    <div id="acctDropdown" style="display:none; position:fixed; top:52px; left:12px; right:12px; background:#1e2433; border:1px solid #353f54; border-radius:12px; padding:12px; z-index:60;">
+      <div onclick="setAccountMode('demo')" style="padding:10px; border-radius:8px; background:#283042; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
         <div><b style="color:#F0B90B;">Demo Account</b><div style="font-size:12px;">$<span id="dropDemoBal">10000.00</span></div></div>
         <button onclick="event.stopPropagation(); refillDemo()" style="background:#2196f3; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:11px;">↻ Refill</button>
       </div>
-      <div onclick="setAccountMode('live')" style="padding:10px; border-radius:8px; background:#252e42; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+      <div onclick="setAccountMode('live')" style="padding:10px; border-radius:8px; background:#283042; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
         <div><b style="color:#0faf59;">Live Account</b><div style="font-size:12px;">$<span id="dropLiveBal">0.00</span></div></div>
         <span style="font-size:11px; color:#0faf59;">Real Balance</span>
       </div>
     </div>
 
     <div id="promoBanner" class="bonus-strip">
-      <span>Get a <b id="bannerBonusPct">50</b>% bonus on your deposit!</span>
-      <span onclick="document.getElementById('promoBanner').style.display='none'" style="cursor:pointer; font-weight:bold;">✕</span>
+      <span>Get a <b><span id="bannerBonusPct">50</span>% bonus</b> on your deposit!</span>
+      <span style="display:flex; align-items:center; gap:8px;">
+        <span style="background:#0faf59; color:#fff; font-weight:800; font-size:11px; padding:2px 8px; border-radius:12px;">50%</span>
+        <span onclick="document.getElementById('promoBanner').style.display='none'" style="cursor:pointer; font-weight:bold;">✕</span>
+      </span>
     </div>
 
     <div id="trade" class="screen active">
-      <div style="position:relative; width:100%; height:380px; background:#141926; overflow:hidden; touch-action:none;">
+      <div style="position:relative; width:100%; height:355px; background:#141926; overflow:hidden; touch-action:none;">
         <canvas id="qxChartCanvas" style="width:100%; height:100%; display:block; touch-action:none;"></canvas>
-        <div style="position:absolute; top:12px; left:10px; z-index:20; display:flex; flex-direction:column; gap:8px;">
-          <button onclick="toggleQxLeftDock()" style="width:36px; height:36px; border-radius:8px; background:#252d3d; border:1px solid #354056; color:#fff; font-weight:bold; font-size:15px;">•••</button>
-          <div id="qxLeftDock" style="display:none; flex-direction:column; gap:6px; background:#1d2433; padding:5px; border-radius:10px; border:1px solid #2e384d;">
-            <button onclick="openQxSheet('qxDrawSheet')" style="width:34px; height:34px; border-radius:8px; background:#283144; border:none; color:#fff; font-size:12px; font-weight:bold;">Edit</button>
+        <div style="position:absolute; top:10px; left:10px; z-index:20; display:flex; flex-direction:column; gap:8px;">
+          <button onclick="toggleQxLeftDock()" style="width:36px; height:36px; border-radius:50%; background:#283042; border:none; color:#fff; font-weight:bold; font-size:14px;">•••</button>
+          <div id="qxLeftDock" style="display:none; flex-direction:column; gap:6px; background:#1e2433; padding:5px; border-radius:10px; border:1px solid #353f54;">
+            <button onclick="openQxSheet('qxDrawSheet')" style="width:34px; height:34px; border-radius:8px; background:#283042; border:none; color:#fff; font-size:11px; font-weight:bold;">Draw</button>
             <button id="qxTfChip" onclick="toggleQxSubPop('qxTfPop')" style="width:34px; height:34px; border-radius:8px; background:#fff; border:none; color:#111; font-weight:800; font-size:11px;">1m</button>
-            <button onclick="toggleQxSubPop('qxTypePop')" style="width:34px; height:34px; border-radius:8px; background:#283144; border:none; color:#fff; font-size:11px; font-weight:bold;">Type</button>
-            <button onclick="openQxSheet('qxIndSheet')" style="width:34px; height:34px; border-radius:8px; background:#283144; border:none; color:#fff; font-size:11px; font-weight:bold;">Ind</button>
+            <button onclick="toggleQxSubPop('qxTypePop')" style="width:34px; height:34px; border-radius:8px; background:#283042; border:none; color:#fff; font-size:11px; font-weight:bold;">Type</button>
+            <button onclick="openQxSheet('qxIndSheet')" style="width:34px; height:34px; border-radius:8px; background:#283042; border:none; color:#fff; font-size:11px; font-weight:bold;">Ind</button>
           </div>
           <div style="position:relative;">
-            <button onclick="toggleTradesDrawer()" style="width:36px; height:36px; border-radius:8px; background:#2196f3; border:none; color:#fff; font-size:11px; font-weight:bold;">Bag</button>
-            <span id="qxBagBadge" style="position:absolute; top:-5px; right:-5px; background:#00a8ff; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>
+            <button onclick="toggleTradesDrawer()" style="width:36px; height:36px; border-radius:8px; background:#283042; border:none; color:#fff; display:flex; align-items:center; justify-content:center;">
+              <svg class="ico-svg" style="width:18px; height:18px; fill:#fff;" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </button>
+            <span id="qxBagBadge" style="position:absolute; top:-5px; right:-5px; background:#2196f3; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>
+          </div>
+          <div onclick="show('tournamentsScreen')" style="width:44px; background:linear-gradient(180deg,#1a3a6c,#0d1b33); border:1px solid #2b579a; border-radius:8px; padding:5px 2px; text-align:center; cursor:pointer;">
+            <div style="font-size:7px; font-weight:900; color:#fff; line-height:1.15;">TRADER<br>OF THE<br>YEAR<br><span style="color:#38bdf8; font-size:9px;">2026</span></div>
+            <div style="margin-top:4px; background:#283042; border-radius:4px; font-size:10px; color:#8c96ad;">⌃</div>
           </div>
         </div>
 
-        <div id="qxTfPop" style="display:none; position:absolute; top:12px; left:56px; z-index:25; background:#222938; border:1px solid #343f56; border-radius:12px; padding:10px; width:225px; grid-template-columns:repeat(3,1fr); gap:6px;">
-          <button class="tf-btn" onclick="setQxTf('5s',this)">5s</button>
-          <button class="tf-btn" onclick="setQxTf('10s',this)">10s</button>
-          <button class="tf-btn" onclick="setQxTf('15s',this)">15s</button>
-          <button class="tf-btn" onclick="setQxTf('30s',this)">30s</button>
-          <button class="tf-btn active" onclick="setQxTf('1m',this)">1m</button>
-          <button class="tf-btn" onclick="setQxTf('2m',this)">2m</button>
-          <button class="tf-btn" onclick="setQxTf('3m',this)">3m</button>
-          <button class="tf-btn" onclick="setQxTf('5m',this)">5m</button>
-          <button class="tf-btn" onclick="setQxTf('10m',this)">10m</button>
-          <button class="tf-btn" onclick="setQxTf('15m',this)">15m</button>
-          <button class="tf-btn" onclick="setQxTf('30m',this)">30m</button>
-          <button class="tf-btn" onclick="setQxTf('1h',this)">1h</button>
-          <button class="tf-btn" onclick="setQxTf('4h',this)">4h</button>
-          <button class="tf-btn" onclick="setQxTf('1d',this)">1d</button>
+        <div id="qxTfPop" style="display:none; position:absolute; top:12px; left:56px; z-index:25; background:#1e2433; border:1px solid #353f54; border-radius:12px; padding:10px; width:225px; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <button class="tf-btn" onclick="setQxTf('5s',this)">5s</button><button class="tf-btn" onclick="setQxTf('10s',this)">10s</button><button class="tf-btn" onclick="setQxTf('15s',this)">15s</button>
+          <button class="tf-btn" onclick="setQxTf('30s',this)">30s</button><button class="tf-btn active" onclick="setQxTf('1m',this)">1m</button><button class="tf-btn" onclick="setQxTf('2m',this)">2m</button>
+          <button class="tf-btn" onclick="setQxTf('3m',this)">3m</button><button class="tf-btn" onclick="setQxTf('5m',this)">5m</button><button class="tf-btn" onclick="setQxTf('10m',this)">10m</button>
+          <button class="tf-btn" onclick="setQxTf('15m',this)">15m</button><button class="tf-btn" onclick="setQxTf('30m',this)">30m</button><button class="tf-btn" onclick="setQxTf('1h',this)">1h</button>
+          <button class="tf-btn" onclick="setQxTf('4h',this)">4h</button><button class="tf-btn" onclick="setQxTf('1d',this)">1d</button>
         </div>
 
-        <div id="qxTypePop" style="display:none; position:absolute; top:12px; left:56px; z-index:25; background:#222938; border:1px solid #343f56; border-radius:12px; padding:8px; width:175px;">
+        <div id="qxTypePop" style="display:none; position:absolute; top:12px; left:56px; z-index:25; background:#1e2433; border:1px solid #353f54; border-radius:12px; padding:8px; width:175px;">
           <div onclick="setQxStyle('area')" style="padding:10px; color:#fff; font-size:13px; border-bottom:1px solid #2f394e; cursor:pointer;">Area</div>
           <div onclick="setQxStyle('candles')" style="padding:10px; color:#0faf59; font-weight:bold; font-size:13px; border-bottom:1px solid #2f394e; cursor:pointer;">Candles</div>
           <div onclick="setQxStyle('bars')" style="padding:10px; color:#fff; font-size:13px; border-bottom:1px solid #2f394e; cursor:pointer;">Bars</div>
@@ -155,37 +163,48 @@
 
       <div class="trade-panel">
         <div class="pair-row">
-          <b onclick="show('market')" style="cursor:pointer; font-size:15px;"><span id="activePairName">EUR/USD (LIVE)</span> <span style="color:#F0B90B;"><span id="activePayout">92</span>% ⌄</span></b>
-          <span style="font-size:11px; color:#2196f3; font-weight:bold;">PENDING TRADE</span>
+          <b onclick="show('market')" style="cursor:pointer; font-size:15px;"><span id="activePairName">EUR/USD (LIVE)</span> <span style="color:#d9822b;"><span id="activePayout">92</span>% <span style="color:#8c96ad;">⌄</span></span></b>
+          <div onclick="togglePendingTrade()" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <span style="font-size:11px; color:#2196f3; font-weight:800;">PENDING TRADE</span>
+            <span id="pendingToggleTrack" style="width:32px; height:18px; background:#2b354b; border-radius:12px; position:relative; display:inline-block;">
+              <span id="pendingToggleDot" style="width:14px; height:14px; background:#2196f3; border-radius:50%; position:absolute; top:2px; left:2px; transition:0.2s;"></span>
+            </span>
+          </div>
+        </div>
+        <div id="pendingBox" style="display:none; background:#141926; border:1px solid #353f54; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <div style="display:flex; gap:6px;">
+            <input id="pendingTargetPrice" type="number" step="0.00001" placeholder="Target Strike Price" style="margin:0; flex:1; padding:7px;">
+            <button onclick="alert('Pending Order Scheduled!')" style="background:#2196f3; color:#fff; border:none; padding:0 12px; border-radius:6px; font-size:12px; font-weight:bold;">Set</button>
+          </div>
+        </div>
+        <div id="timerTimeModal" style="display:none; position:fixed; bottom:175px; left:12px; width:245px; background:#222836; border:1px solid #353f54; border-radius:12px; padding:10px; z-index:99; box-shadow:0 8px 24px rgba(0,0,0,0.6);">
+          <div style="display:grid; grid-template-columns:1fr 1fr; background:#141926; border-radius:8px; padding:3px; margin-bottom:10px;">
+            <button id="modeBtnTimer" onclick="switchExpiryMode('TIMER')" style="border:none; padding:7px; border-radius:6px; background:#2196f3; color:#fff; font-weight:800; font-size:11px;">TIMER</button>
+            <button id="modeBtnTime" onclick="switchExpiryMode('TIME')" style="border:none; padding:7px; border-radius:6px; background:transparent; color:#8c96ad; font-weight:800; font-size:11px;">TIME</button>
+          </div>
+          <div id="expiryGridContainer" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;"></div>
+          <button onclick="setManualExpiry()" style="width:100%; background:#363e4f; color:#fff; border:none; padding:9px; border-radius:7px; font-size:12px; font-weight:700;">Set manually</button>
         </div>
         <div class="controls-grid">
-          <fieldset class="ctrl-box">
-            <legend>Timer</legend>
-            <select id="tradeSec" style="width:100%; background:transparent; color:#fff; border:none; margin:0; padding:2px 0; font-size:15px; font-weight:bold;">
-              <option value="5" style="background:#181d2a;">00:05</option>
-              <option value="15" style="background:#181d2a;">00:15</option>
-              <option value="30" style="background:#181d2a;">00:30</option>
-              <option value="60" selected style="background:#181d2a;">01:00</option>
-              <option value="120" style="background:#181d2a;">02:00</option>
-              <option value="300" style="background:#181d2a;">05:00</option>
-              <option value="900" style="background:#181d2a;">15:00</option>
-              <option value="3600" style="background:#181d2a;">01:00:00 (1h)</option>
-              <option value="14400" style="background:#181d2a;">04:00:00 (4h)</option>
-              <option value="86400" style="background:#181d2a;">24:00:00 (1d)</option>
-            </select>
+          <fieldset class="ctrl-box" onclick="toggleTimerTimeModal()">
+            <legend id="expiryBoxLegend">Timer</legend>
+            <div id="expiryDisplayVal" style="font-size:15px; font-weight:800; padding:3px 0;">00:01:00</div>
           </fieldset>
           <fieldset class="ctrl-box">
             <legend>Investment</legend>
             <div class="invest-row">
               <button class="step-btn" onclick="changeAmt(-1)">-</button>
-              <div><input id="amt" type="number" value="1" oninput="updatePayout()" style="width:52px; background:transparent; border:none; margin:0; padding:0; font-size:15px; font-weight:bold; text-align:center;"><b>$</b></div>
+              <div><input id="amt" type="number" value="1" oninput="updatePayout()" style="width:48px; background:transparent; border:none; margin:0; padding:0; font-size:15px; font-weight:bold; text-align:center;"><b>$</b></div>
               <button class="step-btn" onclick="changeAmt(1)">+</button>
             </div>
           </fieldset>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:12px; color:#8c96ad; margin-bottom:6px;">
-          <span>Live Price: <b id="livePriceDisplay" style="color:#0faf59;">1.08450</b></span>
-          <span>Payout: <b style="color:#fff;"><span id="payoutDisplay">1.92</span> $</b></span>
+        <div style="text-align:right; margin-bottom:2px;">
+          <span onclick="toggleSwitchPct()" style="color:#2196f3; font-size:11px; font-weight:800; cursor:pointer;">SWITCH</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#8c96ad; margin-bottom:4px;">
+          <span>Payout <span style="font-size:10px;">(Live: <b id="livePriceDisplay" style="color:#0faf59;">1.08450</b>)</span></span>
+          <b style="color:#fff;"><span id="payoutDisplay">1.92</span> $</b>
         </div>
         <div class="action-btns">
           <button class="buy" onclick="executeTrade('BUY')"><span>Buy</span><span>↑</span></button>
@@ -195,71 +214,40 @@
       </div>
     </div>
 
-    <div id="helpScreen" class="screen" style="padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3>Help</h3>
-        <span onclick="show('trade')" style="font-size:18px; color:#8c96ad; cursor:pointer;">✕</span>
-      </div>
-      <div class="item" onclick="toggleHelpBox('faqBox')" style="text-align:center; padding:18px; cursor:pointer;">
-        <b style="font-size:16px; color:#2196f3;">FAQ</b>
-        <div style="font-size:12px; color:#8c96ad;">Open the database</div>
-      </div>
+    <div id="helpPage" class="screen" style="padding:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><h3>Help</h3><span onclick="show('trade')" style="font-size:18px; color:#8c96ad; cursor:pointer;">✕</span></div>
+      <div class="item" onclick="toggleHelpBox('faqBox')" style="text-align:center; padding:18px; cursor:pointer;"><b style="font-size:16px; color:#2196f3;">FAQ</b><div style="font-size:12px; color:#8c96ad;">Open the database</div></div>
       <div id="faqBox" style="display:none; margin-bottom:10px;">
-        <div class="item"><b>1. Minimum Deposit & Withdrawal?</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">Minimum Deposit is $10 and Minimum Withdrawal is $20 (0.35% service fee).</p></div>
-        <div class="item"><b>2. P2P Easypaisa / JazzCash / SadaPay Orders?</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">Select any E-Pay method in Deposit to place an instant order at the top Binance P2P USDT/PKR rate.</p></div>
+        <div class="item"><b style="color:#0faf59;">1. Minimum Deposit & Withdrawal?</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">Minimum Deposit is $10 and Minimum Withdrawal is $20 (0.35% service fee).</p></div>
+        <div class="item"><b style="color:#0faf59;">2. P2P Easypaisa / JazzCash / SadaPay Orders?</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">Select any E-Pay method in Deposit to place an instant order at the top Binance P2P USDT/PKR rate.</p></div>
       </div>
-      <div class="item" onclick="toggleHelpBox('tutBox')" style="text-align:center; padding:18px; cursor:pointer;">
-        <b style="font-size:16px; color:#2196f3;">Tutorials</b>
-        <div style="font-size:12px; color:#8c96ad;">Use the hints</div>
-      </div>
+      <div class="item" onclick="toggleHelpBox('tutBox')" style="text-align:center; padding:18px; cursor:pointer;"><b style="font-size:16px; color:#2196f3;">Tutorials</b><div style="font-size:12px; color:#8c96ad;">Use the hints</div></div>
       <div id="tutBox" style="display:none; margin-bottom:10px;">
-        <div class="item"><b>Chart & Pinch-Zoom Guide</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">Pinch with two fingers on the chart to zoom in/out. Tap ••• on chart -> Ind -> enable Bollinger Bands & RSI.</p></div>
+        <div class="item"><b style="color:#F0B90B;">Timer vs Time Mode Guide</b><p style="font-size:12px; color:#8c96ad; margin-top:4px;">TIMER runs for an exact fixed duration (e.g., 01:00). TIME closes your trade exactly when the candle expires at the selected clock time.</p></div>
       </div>
       <div class="item" style="border-color:#2196f3; padding:14px;">
-        <div style="text-align:center; margin-bottom:8px;">
-          <b style="font-size:15px;">Support — Submit a Ticket</b>
-          <div style="font-size:12px; color:#8c96ad;">Didn't find an answer? Contact Support below:</div>
-        </div>
-        <div id="userChatBox" style="max-height:170px; overflow-y:auto; background:#0b0e16; border:1px solid #263044; border-radius:8px; padding:8px; margin-bottom:8px; font-size:12px;">
-          <div style="color:#8c96ad;">Write your message below—Admin will reply directly here!</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <input id="userChatInput" type="text" placeholder="Type message to Admin..." style="margin:0; flex:1;">
-          <button onclick="sendUserSupportMsg()" style="background:#2196f3; color:#fff; border:none; padding:0 16px; border-radius:8px; font-weight:bold;">Send</button>
-        </div>
+        <div style="text-align:center; margin-bottom:8px;"><b style="font-size:15px;">Support — Contact Admin Directly</b></div>
+        <div id="userChatBox" style="max-height:170px; overflow-y:auto; background:#0b0e16; border:1px solid #263044; border-radius:8px; padding:8px; margin-bottom:8px; font-size:12px;"><div style="color:#8c96ad;">Write your message below—Admin will reply directly here!</div></div>
+        <div style="display:flex; gap:6px;"><input id="userChatInput" type="text" placeholder="Type message to Admin..." style="margin:0; flex:1;"><button onclick="sendUserSupportMsg()" style="background:#2196f3; color:#fff; border:none; padding:0 16px; border-radius:8px; font-weight:bold;">Send</button></div>
       </div>
     </div>
 
     <div id="profile" class="screen" style="padding:14px;">
       <h3 style="margin-bottom:10px;">Personal data:</h3>
       <div class="item" style="display:flex; align-items:center; gap:12px;">
-        <div style="width:52px; height:52px; border-radius:50%; background:#2196f3; display:flex; align-items:center; justify-content:center; font-weight:bold;">ID</div>
-        <div>
-          <b id="profEmail" style="font-size:14px;">user@email.com</b>
-          <div style="font-size:12px; color:#8c96ad;">ID: <span id="profUidShort">3642860</span></div>
-          <div id="profVerBadge" style="font-size:11px; color:#0faf59; font-weight:bold;">Verified</div>
-        </div>
+        <div style="width:48px; height:48px; border-radius:50%; background:#2196f3; display:flex; align-items:center; justify-content:center; font-weight:bold;">ID</div>
+        <div><b id="profEmail" style="font-size:14px;">user@email.com</b><div style="font-size:12px; color:#8c96ad;">ID: <span id="profUidShort">3642860</span></div><div style="font-size:11px; color:#0faf59; font-weight:bold;">Verified</div></div>
       </div>
       <div class="item">
-        <label style="font-size:11px; color:#8c96ad;">Nickname</label>
-        <input id="profNick" type="text" placeholder="Enter nickname">
-        <label style="font-size:11px; color:#8c96ad;">First Name</label>
-        <input id="profFirst" type="text" placeholder="First Name">
-        <label style="font-size:11px; color:#8c96ad;">Last Name</label>
-        <input id="profLast" type="text" placeholder="Last Name">
-        <label style="font-size:11px; color:#8c96ad;">Date of birth</label>
-        <input id="profDob" type="text" placeholder="MM/DD/YYYY">
+        <label style="font-size:11px; color:#8c96ad;">Nickname</label><input id="profNick" type="text" placeholder="Enter nickname">
+        <label style="font-size:11px; color:#8c96ad;">First Name</label><input id="profFirst" type="text" placeholder="First Name">
+        <label style="font-size:11px; color:#8c96ad;">Last Name</label><input id="profLast" type="text" placeholder="Last Name">
+        <label style="font-size:11px; color:#8c96ad;">Date of birth</label><input id="profDob" type="text" placeholder="MM/DD/YYYY">
         <label style="font-size:11px; color:#8c96ad;">Country</label>
-        <select id="profCountry">
-          <option value="Pakistan">Pakistan</option><option value="India">India</option><option value="UAE">United Arab Emirates</option><option value="Saudi Arabia">Saudi Arabia</option><option value="UK">United Kingdom</option><option value="USA">United States</option><option value="Other">Other</option>
-        </select>
+        <select id="profCountry"><option value="Pakistan">Pakistan</option><option value="India">India</option><option value="UAE">United Arab Emirates</option><option value="Saudi Arabia">Saudi Arabia</option><option value="UK">United Kingdom</option><option value="USA">United States</option><option value="Other">Other</option></select>
         <button class="btn-primary" onclick="saveProfileData()">Save Personal Data</button>
       </div>
-      <div class="item" style="border-color:#F0B90B;">
-        <b style="color:#F0B90B;">20-Level Referral Program</b>
-        <div style="font-size:12px; color:#8c96ad; margin:4px 0;">Your Referral Code: <b id="myRefCode" style="color:#fff;">QX1000</b></div>
-        <button class="btn-blue" onclick="copyRefCode()">Copy Referral Link</button>
-      </div>
+      <div class="item" style="border-color:#F0B90B;"><b style="color:#F0B90B;">20-Level Referral Program</b><div style="font-size:12px; color:#8c96ad; margin:4px 0;">Your Referral Code: <b id="myRefCode" style="color:#fff;">QX1000</b></div><button class="btn-blue" onclick="copyRefCode()">Copy Referral Link</button></div>
     </div>
 
     <div id="tournamentsScreen" class="screen" style="padding:14px;">
@@ -274,21 +262,11 @@
 
     <div id="moreScreen" class="screen" style="padding:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><h2>More</h2><span onclick="show('trade')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span></div>
-      <div id="adminMoreCard" class="more-card" onclick="show('adminPanel'); loadAdminData();" style="display:none; border:1px solid #0faf59; background:#112920;">
-        <span style="color:#0faf59;">Master Admin Control Panel</span><span>›</span>
-      </div>
-      <div class="more-card" onclick="show('market')">
-        <span>Market (113+ Live & OTC Pairs)</span><span>›</span>
-      </div>
-      <div class="more-card" onclick="show('analyticsScreen')">
-        <span>Analytics</span><span>›</span>
-      </div>
-      <div class="more-card" onclick="show('topScreen')">
-        <span>TOP Traders</span><span>›</span>
-      </div>
-      <div class="more-card" onclick="show('signalsScreen')">
-        <span>Signals</span><span>›</span>
-      </div>
+      <div id="adminMoreCard" class="more-card" onclick="show('adminPanel'); loadAdminData();" style="display:none; border:1px solid #0faf59; background:#112920;"><span style="color:#0faf59;">Master Admin Control Panel</span><span>›</span></div>
+      <div class="more-card" onclick="show('market')"><span>Market (113+ Live & OTC Pairs)</span><span>›</span></div>
+      <div class="more-card" onclick="show('analyticsScreen')"><span>Analytics</span><span>›</span></div>
+      <div class="more-card" onclick="show('topScreen')"><span>TOP Traders</span><span>›</span></div>
+      <div class="more-card" onclick="show('signalsScreen')"><span>Signals</span><span>›</span></div>
       <div style="border-top:1px solid #263044; margin:14px 0; padding-top:8px;">
         <div onclick="openDepositHub()" style="padding:13px 4px; font-size:15px; cursor:pointer;">Deposit</div>
         <div onclick="openWithdrawHub()" style="padding:13px 4px; font-size:15px; cursor:pointer;">Withdrawal</div>
@@ -303,10 +281,7 @@
     </div>
 
     <div id="joinUsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:9999; align-items:center; justify-content:center; padding:18px;">
-      <div style="background:#181f2e; border:1px solid #2e384d; border-radius:14px; width:100%; max-width:380px; padding:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><b>Join Official Community</b><span onclick="document.getElementById('joinUsModal').style.display='none'" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span></div>
-        <div id="joinUsLinksList"></div>
-      </div>
+      <div style="background:#181f2e; border:1px solid #2e384d; border-radius:14px; width:100%; max-width:380px; padding:16px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><b>Join Official Community</b><span onclick="document.getElementById('joinUsModal').style.display='none'" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span></div><div id="joinUsLinksList"></div></div>
     </div>
 
     <div id="market" class="screen" style="padding:14px;">
@@ -334,145 +309,96 @@
         <button id="depCat_CRYPTO" class="pay-cat-btn" onclick="renderGatewayCards('deposit','CRYPTO')">CRYPTO</button>
       </div>
       <div id="depositCardsContainer"></div>
-
       <div id="depositFormBox" style="display:none; background:#1b2232; border:1px solid #0faf59; border-radius:12px; padding:14px; margin-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><b id="selDepTitle" style="color:#0faf59; font-size:15px;">Deposit</b><span onclick="document.getElementById('depositFormBox').style.display='none'" style="color:#8c96ad; cursor:pointer;">✕</span></div>
         <div id="p2pOrderBanner" style="display:none; background:#10251c; border:1px solid #0faf59; padding:8px; border-radius:8px; font-size:11px; color:#0faf59; margin-bottom:8px;">P2C Instant Order Mode: Place your Easypaisa / JazzCash / SadaPay order at the top Binance P2P rate!</div>
-        <div style="background:#0e131d; padding:10px; border-radius:8px; border:1px dashed #2196f3; margin-bottom:10px;">
+        <div style="background:#0e131d; padding:10px; border-radius:8px; border:1px dashed #F0B90B; margin-bottom:10px;">
           <div style="font-size:11px; color:#8c96ad;">Official Account / Wallet / Pay ID:</div>
-          <div id="depWalletAddr" style="font-size:13px; color:#F0B90B; word-break:break-all; margin:4px 0; font-weight:bold;"></div>
-          <div style="display:flex; gap:6px;">
-            <button onclick="copyDepAddr()" style="flex:1; background:#2196f3; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:11px; font-weight:bold;">Copy Details</button>
-            <button id="directPayLinkBtn" onclick="openDirectPayApp()" style="display:none; flex:1; background:#F0B90B; color:#111; border:none; padding:6px 10px; border-radius:6px; font-size:11px; font-weight:bold;">Open App</button>
-          </div>
+          <div id="depWalletAddr" style="font-size:13px; word-break:break-all; color:#F0B90B; font-weight:bold; margin:4px 0;">Loading...</div>
+          <div id="depPkrHint" style="font-size:11px; color:#0faf59; margin-bottom:6px;"></div>
+          <div style="display:flex; gap:6px;"><button onclick="copyDepAddr()" style="flex:1; background:#2196f3; color:#fff; border:none; padding:7px; border-radius:6px; font-size:11px; font-weight:bold;">Copy Details</button><button id="openPayAppBtn" onclick="openExternalPayApp()" style="display:none; flex:1; background:#F0B90B; color:#111; border:none; padding:7px; border-radius:6px; font-size:11px; font-weight:bold;">Open App</button></div>
         </div>
-        <input id="depAmt" type="number" min="10" placeholder="Amount in USD (Min $10)" oninput="calcP2pPkrAmount()">
-        <div id="depPkrHint" style="font-size:12px; color:#F0B90B; font-weight:bold; margin-bottom:8px;"></div>
-        <input id="depSenderPhone" type="text" placeholder="Your Sender Account Number / Name (For P2C Order)" style="display:none;">
+        <input id="depAmt" type="number" min="10" placeholder="Amount in USD (Min $10.00)" oninput="updateDepPkrPreview()">
         <input id="depTx" type="text" placeholder="Transaction Hash / Order ID / TID">
         <label style="font-size:11px; color:#8c96ad;">Upload Payment Screenshot:</label>
-        <input type="file" accept="image/*" onchange="previewDepImg(this)">
-        <img id="depPreviewImg" style="display:none; max-height:110px; border-radius:8px; margin-bottom:8px;">
-        <button id="depSubmitActionBtn" class="btn-primary" onclick="confirmDeposit()">Place Order & Credit Balance</button>
+        <input id="depProofFile" type="file" accept="image/*" onchange="previewDepImg(this)">
+        <img id="depPreview" style="display:none; max-width:100%; max-height:120px; border-radius:8px; margin-bottom:8px;">
+        <button class="btn-primary" onclick="confirmDeposit()">Place Order & Credit Balance</button>
       </div>
     </div>
 
     <div id="withdraw" class="screen" style="padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2>Withdrawal (Min $20)</h2><span onclick="show('trade')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span>
-      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><h2>Withdrawal (Min $20)</h2><span onclick="show('trade')" style="font-size:22px; color:#8c96ad; cursor:pointer;">✕</span></div>
       <div class="pay-cat-tabs">
-        <button id="withCat_POPULAR" class="pay-cat-btn active" onclick="switchPayCat('with','POPULAR')"><span>POPULAR</span></button>
-        <button id="withCat_EPAY" class="pay-cat-btn" onclick="switchPayCat('with','EPAY')"><span>E-PAY</span></button>
-        <button id="withCat_CRYPTO" class="pay-cat-btn" onclick="switchPayCat('with','CRYPTO')"><span>CRYPTO</span></button>
+        <button id="withCat_POPULAR" class="pay-cat-btn active" onclick="renderGatewayCards('withdraw','POPULAR')">POPULAR</button>
+        <button id="withCat_EPAY" class="pay-cat-btn" onclick="renderGatewayCards('withdraw','EPAY')">E-PAY</button>
+        <button id="withCat_CRYPTO" class="pay-cat-btn" onclick="renderGatewayCards('withdraw','CRYPTO')">CRYPTO</button>
       </div>
-      <div id="withMethodsGrid"></div>
-      <div id="withFormCard" class="item" style="display:none; border-color:#2196f3; margin-top:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <b id="selectedWithTitle" style="color:#2196f3; font-size:15px;">Withdraw</b>
-          <span onclick="document.getElementById('withFormCard').style.display='none'" style="cursor:pointer; color:#8c96ad;">✕</span>
-        </div>
-        <input id="withAddr" type="text" placeholder="Enter Your Account Number / Wallet / Pay ID">
-        <input id="withAmt" type="number" min="20" placeholder="Withdraw Amount in USD (Min $20)">
+      <div id="withdrawCardsContainer"></div>
+      <div id="withdrawFormBox" style="display:none; background:#1b2232; border:1px solid #2196f3; border-radius:12px; padding:14px; margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><b id="selWithTitle" style="color:#2196f3; font-size:15px;">Withdraw</b><span onclick="document.getElementById('withdrawFormBox').style.display='none'" style="color:#8c96ad; cursor:pointer;">✕</span></div>
+        <input id="withAddr" type="text" placeholder="Your Wallet Address / Account Number & Title">
+        <input id="withAmt" type="number" min="20" placeholder="Amount in USD (Min $20.00)">
         <input id="kycIdNum" type="text" placeholder="National ID / CNIC / Passport Number">
-        <label style="font-size:11px; color:#8c96ad;">ID Card Front Photo:</label><input type="file" accept="image/*" onchange="previewKyc(this,'id')">
-        <label style="font-size:11px; color:#8c96ad;">Selfie Holding ID Card:</label><input type="file" accept="image/*" onchange="previewKyc(this,'selfie')">
-        <button class="btn-blue" onclick="doWithdraw()">Submit Withdrawal Request</button>
+        <label style="font-size:11px; color:#8c96ad;">ID Card Front Photo:</label><input type="file" accept="image/*" onchange="previewKycImg(this,'id')">
+        <label style="font-size:11px; color:#8c96ad;">Selfie Holding ID Card:</label><input type="file" accept="image/*" onchange="previewKycImg(this,'selfie')">
+        <button class="btn-primary" onclick="doWithdraw()">Submit Withdrawal Request</button>
       </div>
     </div>
 
-    <div id="analyticsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3>Trading Analytics</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="analyticsStatsBox"></div></div>
-    <div id="topScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3>TOP Traders Leaderboard</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="topTradersBox"></div></div>
-    <div id="signalsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3>Live Market Signals</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="signalsListBox"></div></div>
-    <div id="paymentsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3>Payments & Account History</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="historyList"></div></div>
+    <div id="analyticsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>Trading Analytics</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div class="item" style="margin-top:10px;" id="analyticsContent"></div></div>
+    <div id="topScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>TOP Traders Leaderboard</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="topTradersList" style="margin-top:10px;"></div></div>
+    <div id="signalsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>Live Market Signals</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="liveSignalsList" style="margin-top:10px;"></div></div>
+    <div id="paymentsScreen" class="screen" style="padding:14px;"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>Payments & Account History</h3><button onclick="show('moreScreen')" style="background:#252d3d; color:#fff; border:none; padding:6px 12px; border-radius:8px;">← Back</button></div><div id="fullHistoryList" style="margin-top:10px;"></div></div>
 
     <div id="adminPanel" class="screen" style="padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:#0faf59;">Master Admin Control</h3>
-        <button onclick="loadAdminData()" style="background:#2196f3; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px;">↻ Refresh</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="color:#0faf59;">Master Admin Control</h3><button onclick="loadAdminData()" style="background:#2196f3; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px;">Refresh</button></div>
+      <div style="display:flex; gap:4px; overflow-x:auto; margin-bottom:10px;">
+        <button onclick="showAdmTab('admUsers')" class="tf-btn active" style="padding:8px 10px;">Users</button>
+        <button onclick="showAdmTab('admDeposits')" class="tf-btn" style="padding:8px 10px;">P2P & Dep</button>
+        <button onclick="showAdmTab('admWithdraws')" class="tf-btn" style="padding:8px 10px;">Withdraws</button>
+        <button onclick="showAdmTab('admTourneys')" class="tf-btn" style="padding:8px 10px;">Tourneys</button>
+        <button onclick="showAdmTab('admChats')" class="tf-btn" style="padding:8px 10px;">Chats</button>
+        <button onclick="showAdmTab('admSettings')" class="tf-btn" style="padding:8px 10px;">Gateways & Rate</button>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
-        <button onclick="showAdmTab('admUsers')" style="padding:8px; border-radius:8px; border:none; background:#1e2638; color:#fff; font-size:11px; font-weight:bold;">Users</button>
-        <button onclick="showAdmTab('admDeposits')" style="padding:8px; border-radius:8px; border:none; background:#1e2638; color:#fff; font-size:11px; font-weight:bold;">P2P & Dep</button>
-        <button onclick="showAdmTab('admWithdraws')" style="padding:8px; border-radius:8px; border:none; background:#1e2638; color:#fff; font-size:11px; font-weight:bold;">Withdraws</button>
-        <button onclick="showAdmTab('admTourneys')" style="padding:8px; border-radius:8px; border:none; background:#1e2638; color:#fff; font-size:11px; font-weight:bold;">Tourneys</button>
-        <button onclick="showAdmTab('admChats')" style="padding:8px; border-radius:8px; border:none; background:#2196f3; color:#fff; font-size:11px; font-weight:bold;">Chats</button>
-        <button onclick="showAdmTab('admSettings')" style="padding:8px; border-radius:8px; border:none; background:#0faf59; color:#fff; font-size:11px; font-weight:bold;">Gateways & Rate</button>
-      </div>
-      <div id="admUsers"></div>
-      <div id="admDeposits" style="display:none;"></div>
-      <div id="admWithdraws" style="display:none;"></div>
+      <div id="admUsers"></div><div id="admDeposits" style="display:none;"></div><div id="admWithdraws" style="display:none;"></div>
       <div id="admTourneys" style="display:none;">
-        <div class="item" style="border-color:#F0B90B;">
-          <b style="color:#F0B90B;">Create New Tournament</b>
-          <input id="newTTitle" type="text" placeholder="Tournament Title (e.g. Trader of the Year 2026)">
-          <input id="newTPrize" type="text" placeholder="Prize Pool (e.g. $300,000)">
-          <input id="newTFee" type="text" placeholder="Entry Fee (e.g. $50 or Free)">
-          <input id="newTDur" type="text" placeholder="Duration (e.g. 1 month)">
-          <button class="btn-primary" onclick="createTournament()">Publish Tournament Live</button>
-        </div>
+        <div class="item" style="border-color:#F0B90B;"><b style="color:#F0B90B;">Create New Tournament</b><input id="newTTitle" type="text" placeholder="Tournament Title"><input id="newTPrize" type="text" placeholder="Prize Pool (e.g. $300,000)"><input id="newTFee" type="text" placeholder="Entry Fee (e.g. $50)"><input id="newTDur" type="text" placeholder="Duration (e.g. 1 month)"><button class="btn-primary" onclick="createTournament()">Publish Tournament Live</button></div>
         <div id="admTournList"></div>
       </div>
       <div id="admChats" style="display:none;"></div>
       <div id="admSettings" style="display:none;">
-        <div class="item" style="border-color:#0faf59;">
-          <b style="color:#0faf59;">Binance P2P Top Rate & All Payment Gateways</b>
-          <p style="font-size:11px; color:#8c96ad; margin:4px 0 10px;">Jis method mein aap Account / Wallet / ID likhengi woh LIVE & ACTIVE hoga, aur jo khali chhoreingi woh automatically "Under Maintenance" dikhega!</p>
-          <label style="font-size:11px; color:#F0B90B; font-weight:bold;">Binance P2P Top USDT/PKR Rate</label>
-          <input id="cfgPkrRate" type="number" step="0.01" value="282.50">
-          <div id="adminGatewayInputs"></div>
-          <label style="font-size:11px; color:#8c96ad;">Deposit Bonus Banner (%)</label>
-          <input id="cfgBonus" type="number" value="50">
-          <h4 style="margin:12px 0 6px; color:#2196f3;">Join Us Social Links (YouTube, Telegram, WhatsApp)</h4>
-          <input id="cfgYoutube" type="text" placeholder="YouTube Channel URL">
-          <input id="cfgTelegram" type="text" placeholder="Telegram Group / Support URL">
-          <input id="cfgWhatsapp" type="text" placeholder="WhatsApp Channel / Support URL">
-          <input id="cfgTiktok" type="text" placeholder="TikTok / Instagram URL">
-          <button class="btn-primary" onclick="saveGlobalSettings()">Save All Gateways & Settings</button>
+        <div class="item">
+          <b style="color:#F0B90B;">Binance P2P Top Rate & All Payment Gateways</b>
+          <label style="font-size:11px; color:#8c96ad;">Binance P2P Top USDT/PKR Rate</label><input id="cfgPkrRate" type="number" step="0.01" value="282.50">
+          <label style="font-size:11px; color:#8c96ad;">Deposit Bonus Banner (%)</label><input id="cfgBonus" type="number" value="50">
+          <div id="adminGatewayInputsBox"></div>
+          <b style="color:#2196f3; display:block; margin:10px 0 6px;">Join Us Social Links (YouTube, Telegram, WhatsApp)</b>
+          <input id="cfgYt" type="text" placeholder="YouTube URL"><input id="cfgTg" type="text" placeholder="Telegram URL"><input id="cfgWa" type="text" placeholder="WhatsApp URL"><input id="cfgTt" type="text" placeholder="TikTok URL">
+          <button class="btn-primary" onclick="saveAppSettings()">Save All Gateways & Settings</button>
         </div>
       </div>
     </div>
 
     <div id="qxDrawSheet" style="display:none; position:fixed; inset:0; background:#141926; z-index:9999; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #263044;">
-        <b style="font-size:17px;">Drawings</b><span onclick="closeQxSheet('qxDrawSheet')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span>
-      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #263044;"><b style="font-size:17px;">Drawings</b><span onclick="closeQxSheet('qxDrawSheet')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span></div>
       <div id="qxDrawItemsList" style="flex:1; overflow-y:auto; padding:8px 16px;"></div>
       <div style="padding:12px 16px; border-top:1px solid #263044;"><button onclick="clearAllQxDrawings()" style="width:100%; background:#252d3d; color:#ff4d4d; border:none; padding:12px; border-radius:10px; font-weight:bold;">Delete all</button></div>
     </div>
     <div id="qxIndSheet" style="display:none; position:fixed; inset:0; background:#141926; z-index:9999; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #263044;">
-        <b style="font-size:17px;">Indicators</b><span onclick="closeQxSheet('qxIndSheet')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span>
-      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #263044;"><b style="font-size:17px;">Indicators</b><span onclick="closeQxSheet('qxIndSheet')" style="font-size:20px; color:#8c96ad; cursor:pointer;">✕</span></div>
       <div id="qxIndItemsList" style="flex:1; overflow-y:auto; padding:8px 16px;"></div>
       <div style="padding:12px 16px; border-top:1px solid #263044;"><button onclick="clearAllQxIndicators()" style="width:100%; background:#252d3d; color:#ff4d4d; border:none; padding:12px; border-radius:10px; font-weight:bold;">Delete all</button></div>
     </div>
 
     <div class="bottom-nav">
-      <button id="nav_trade" class="nav-btn active" onclick="show('trade')">
-        <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-        <span>Trade</span>
-      </button>
-      <button id="nav_helpPage" class="nav-btn" onclick="show('helpPage')">
-        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span class="badge-dot">1</span><span>Help</span>
-      </button>
-      <button id="nav_accountPage" class="nav-btn" onclick="show('accountPage')">
-        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Account</span>
-      </button>
-      <button id="nav_tournPage" class="nav-btn" onclick="show('tournPage')">
-        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        <span class="badge-dot" id="tournBadge">1</span><span>Tournaments</span>
-      </button>
-      <button id="nav_morePage" class="nav-btn" onclick="show('morePage')">
-        <svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-        <span>More</span>
-      </button>
+      <button id="nav_trade" class="nav-btn active" onclick="show('trade')"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="7 15 11 11 14 14 18 9"/></svg></button>
+      <button id="nav_helpPage" class="nav-btn" onclick="show('helpPage')"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="badge-dot">1</span></button>
+      <button id="nav_profile" class="nav-btn" onclick="show('profile')"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+      <button id="nav_tournamentsScreen" class="nav-btn" onclick="show('tournamentsScreen')"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="badge-dot blue" id="tournBadge">4</span></button>
+      <button id="nav_moreScreen" class="nav-btn" onclick="show('moreScreen')"><svg class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="12" r="1"/></svg><span class="badge-dot blue">3</span></button>
     </div>
   </div>
-
-  <script>window.onerror = function(m, u, l) { console.log("Line " + l + ": " + m); };</script>
   <script src="app.js"></script>
 </body>
 </html>
