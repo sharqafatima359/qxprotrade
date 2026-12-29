@@ -111,7 +111,10 @@ const ASSETS = [
 ];
 
 let currentAsset = ASSETS[0], currentPrice = currentAsset.base, displayPrice = currentAsset.base;
-
+function doLogout() {
+  localStorage.removeItem('qx_session_exp');
+  auth.signOut().then(() => location.reload());
+}
 auth.onAuthStateChanged(async user => {
   if (!user) {
     document.getElementById('authScreen').style.display = 'flex';
