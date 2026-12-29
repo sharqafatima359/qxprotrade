@@ -1,6 +1,6 @@
 const firebaseConfig = {
   apiKey: "AIzaSyBLMvqvI0kjL1HOAh-d3G9DQjraGkp9OQ4",
-  authDomain: "quotex-bb15e.firebaseapp.com",
+  authDomain: "quotex-bb15e" + ".firebaseapp.com",
   projectId: "quotex-bb15e",
   storageBucket: "quotex-bb15e.firebasestorage.app",
   messagingSenderId: "378603471749",
@@ -17,6 +17,7 @@ const ADMIN_EMAIL = "fatima.vu.2018@gmail.com";
 let currentUser = null, userData = {}, accountMode = "demo", authMode = "login";
 let activeMarketCat = "ALL", depProofBase64 = "", kycIdBase64 = "", kycSelfieBase64 = "";
 let selectedGatewayObj = null, selectedWithdrawMethod = "";
+let expiryMode = "TIMER", selectedSec = 60, selectedClockTime = "", pendingEnabled = false, switchPctMode = false;
 
 const DEFAULT_GATEWAYS = [
   { id: "easypaisa_p2c", name: "Easypaisa (P2C)", cat: "POPULAR", min: 10, p2p: true, tag: "P2P Order" },
@@ -46,9 +47,7 @@ const DEFAULT_GATEWAYS = [
 ];
 
 let platformConfig = {
-  pkrRate: 282.50,
-  bonusPct: 50,
-  yt: "", tg: "", wa: "", tt: "",
+  pkrRate: 282.50, bonusPct: 50, yt: "", tg: "", wa: "", tt: "",
   wallets: {
     usdt_bep20: "0x23C433F4A59B9d8115B3E316A8214319C6E4e59B",
     usdt_trc20: "TS11h17e644k9A462739B5A8E91C22F4D1",
@@ -110,107 +109,6 @@ const ASSETS = [
   { name: "USD/ARS (LIVE)", cat: "CURRENCIES", code: "ARS", inv: false, base: 1015.0, step: 0.35, dec: 1, payout: 88 },
   { name: "USD/CLP (LIVE)", cat: "CURRENCIES", code: "CLP", inv: false, base: 975.0, step: 0.30, dec: 1, payout: 88 },
   { name: "USD/COP (LIVE)", cat: "CURRENCIES", code: "COP", inv: false, base: 4380.0, step: 1.2, dec: 1, payout: 88 },
-  { name: "USD/PEN (LIVE)", cat: "CURRENCIES", code: "PEN", inv: false, base: 3.7650, step: 0.0008, dec: 4, payout: 89 },
-  { name: "USD/ILS (LIVE)", cat: "CURRENCIES", code: "ILS", inv: false, base: 3.6850, step: 0.0008, dec: 4, payout: 89 },
-  { name: "GBP/JPY (LIVE)", cat: "CURRENCIES", base: 195.820, step: 0.018, dec: 3, payout: 92 },
-  { name: "EUR/JPY (LIVE)", cat: "CURRENCIES", base: 167.450, step: 0.015, dec: 3, payout: 91 },
-  { name: "EUR/GBP (LIVE)", cat: "CURRENCIES", base: 0.85480, step: 0.00007, dec: 5, payout: 90 },
-  { name: "AUD/JPY (LIVE)", cat: "CURRENCIES", base: 100.950, step: 0.012, dec: 3, payout: 90 },
-  { name: "CAD/JPY (LIVE)", cat: "CURRENCIES", base: 111.120, step: 0.012, dec: 3, payout: 89 },
-  { name: "Bitcoin BTC/USD (LIVE)", cat: "CRYPTO", binance: "BTCUSDT", base: 94250.0, step: 8.5, dec: 2, payout: 94 },
-  { name: "Ethereum ETH/USD (LIVE)", cat: "CRYPTO", binance: "ETHUSDT", base: 3380.50, step: 0.85, dec: 2, payout: 92 },
-  { name: "Solana SOL/USD (LIVE)", cat: "CRYPTO", binance: "SOLUSDT", base: 218.40, step: 0.15, dec: 2, payout: 91 },
-  { name: "BNB/USD (LIVE)", cat: "CRYPTO", binance: "BNBUSDT", base: 645.20, step: 0.25, dec: 2, payout: 90 },
-  { name: "Ripple XRP/USD (LIVE)", cat: "CRYPTO", binance: "XRPUSDT", base: 2.4500, step: 0.0012, dec: 4, payout: 91 },
-  { name: "TRON TRX/USD (LIVE)", cat: "CRYPTO", binance: "TRXUSDT", base: 0.2450, step: 0.0002, dec: 4, payout: 90 },
-  { name: "Dogecoin DOGE/USD (LIVE)", cat: "CRYPTO", binance: "DOGEUSDT", base: 0.3850, step: 0.0003, dec: 4, payout: 91 },
-  { name: "Cardano ADA/USD (LIVE)", cat: "CRYPTO", binance: "ADAUSDT", base: 1.0520, step: 0.0008, dec: 4, payout: 90 },
-  { name: "Avalanche AVAX/USD (LIVE)", cat: "CRYPTO", binance: "AVAXUSDT", base: 44.80, step: 0.04, dec: 2, payout: 90 },
-  { name: "Toncoin TON/USD (LIVE)", cat: "CRYPTO", binance: "TONUSDT", base: 6.150, step: 0.005, dec: 3, payout: 91 },
-  { name: "Chainlink LINK/USD (LIVE)", cat: "CRYPTO", binance: "LINKUSDT", base: 24.50, step: 0.02, dec: 2, payout: 90 },
-  { name: "Polygon POL/USD (LIVE)", cat: "CRYPTO", binance: "POLUSDT", base: 0.5620, step: 0.0005, dec: 4, payout: 89 },
-  { name: "Polkadot DOT/USD (LIVE)", cat: "CRYPTO", binance: "DOTUSDT", base: 8.450, step: 0.007, dec: 3, payout: 90 },
-  { name: "Litecoin LTC/USD (LIVE)", cat: "CRYPTO", binance: "LTCUSDT", base: 108.50, step: 0.09, dec: 2, payout: 90 },
-  { name: "Shiba Inu SHIB/USD (LIVE)", cat: "CRYPTO", binance: "SHIBUSDT", base: 0.000024, step: 0.000001, dec: 6, payout: 91 },
-  { name: "Pepe PEPE/USD (LIVE)", cat: "CRYPTO", binance: "PEPEUSDT", base: 0.000019, step: 0.000001, dec: 6, payout: 92 },
-  { name: "Sui SUI/USD (LIVE)", cat: "CRYPTO", binance: "SUIUSDT", base: 4.150, step: 0.004, dec: 3, payout: 91 },
-  { name: "Cosmos ATOM/USD (LIVE)", cat: "CRYPTO", binance: "ATOMUSDT", base: 8.950, step: 0.008, dec: 3, payout: 89 },
-  { name: "Uniswap UNI/USD (LIVE)", cat: "CRYPTO", binance: "UNIUSDT", base: 14.80, step: 0.015, dec: 2, payout: 90 },
-  { name: "Near Protocol NEAR/USD (LIVE)", cat: "CRYPTO", binance: "NEARUSDT", base: 6.750, step: 0.006, dec: 3, payout: 90 },
-  { name: "Gold XAU/USD (LIVE)", cat: "COMMODITIES", base: 2684.50, step: 0.45, dec: 2, payout: 93 },
-  { name: "Silver XAG/USD (LIVE)", cat: "COMMODITIES", base: 31.420, step: 0.018, dec: 3, payout: 90 },
-  { name: "Crude Oil WTI (OTC)", cat: "COMMODITIES", base: 70.45, step: 0.05, dec: 2, payout: 91 },
-  { name: "Brent Oil UK (OTC)", cat: "COMMODITIES", base: 74.10, step: 0.05, dec: 2, payout: 90 },
-  { name: "Natural Gas (OTC)", cat: "COMMODITIES", base: 3.180, step: 0.004, dec: 3, payout: 89 },
-  { name: "Copper (OTC)", cat: "COMMODITIES", base: 4.125, step: 0.004, dec: 3, payout: 88 },
-  { name: "EUR/USD (OTC)", cat: "CURRENCIES", base: 1.08450, step: 0.00012, dec: 5, payout: 92 },
-  { name: "GBP/USD (OTC)", cat: "CURRENCIES", base: 1.26840, step: 0.00015, dec: 5, payout: 91 },
-  { name: "USD/JPY (OTC)", cat: "CURRENCIES", base: 154.320, step: 0.018, dec: 3, payout: 90 },
-  { name: "GBP/JPY (OTC)", cat: "CURRENCIES", base: 195.820, step: 0.025, dec: 3, payout: 92 },
-  { name: "EUR/JPY (OTC)", cat: "CURRENCIES", base: 167.450, step: 0.022, dec: 3, payout: 91 },
-  { name: "AUD/JPY (OTC)", cat: "CURRENCIES", base: 100.950, step: 0.018, dec: 3, payout: 90 },
-  { name: "USD/PKR (OTC)", cat: "CURRENCIES", base: 278.65, step: 0.04, dec: 2, payout: 93 },
-  { name: "USD/INR (OTC)", cat: "CURRENCIES", base: 84.45, step: 0.02, dec: 2, payout: 92 },
-  { name: "USD/AED (OTC)", cat: "CURRENCIES", base: 3.6725, step: 0.0004, dec: 4, payout: 91 },
-  { name: "USD/SAR (OTC)", cat: "CURRENCIES", base: 3.7500, step: 0.0004, dec: 4, payout: 91 },
-  { name: "Bitcoin (OTC)", cat: "CRYPTO", base: 94250.0, step: 18.5, dec: 2, payout: 94 },
-  { name: "Ethereum (OTC)", cat: "CRYPTO", base: 3380.50, step: 1.45, dec: 2, payout: 92 },
-  { name: "Solana (OTC)", cat: "CRYPTO", base: 218.40, step: 0.35, dec: 2, payout: 91 },
-  { name: "NASDAQ 100 (OTC)", cat: "STOCKS", base: 21140.0, step: 4.5, dec: 2, payout: 92 },
-  { name: "S&P 500 (OTC)", cat: "STOCKS", base: 5985.0, step: 1.2, dec: 2, payout: 91 },
-  { name: "Dow Jones (OTC)", cat: "STOCKS", base: 43850.0, step: 6.5, dec: 2, payout: 90 },
-  { name: "Apple Inc (OTC)", cat: "STOCKS", base: 229.40, step: 0.18, dec: 2, payout: 89 },
-  { name: "Tesla Inc (OTC)", cat: "STOCKS", base: 342.80, step: 0.45, dec: 2, payout: 92 },
-  { name: "Microsoft (OTC)", cat: "STOCKS", base: 425.60, step: 0.30, dec: 2, payout: 90 },
-  { name: "Amazon (OTC)", cat: "STOCKS", base: 208.90, step: 0.22, dec: 2, payout: 90 },
-  { name: "NVIDIA Corp (OTC)", cat: "STOCKS", base: 141.50, step: 0.25, dec: 2, payout: 93 },
-  { name: "Meta Platforms (OTC)", cat: "STOCKS", base: 585.20, step: 0.45, dec: 2, payout: 91 }
-];
-
-let currentAsset = ASSETS[0];
-let currentPrice = currentAsset.base;
-let displayPrice = currentAsset.base;
-function switchAuthTab(mode) {
-  authMode = mode;
-  document.getElementById('tabSignIn').style.background = mode === 'login' ? '#2196f3' : '#1e2638';
-  document.getElementById('tabSignIn').style.color = mode === 'login' ? '#fff' : '#8c96ad';
-  document.getElementById('tabSignUp').style.background = mode === 'reg' ? '#2196f3' : '#1e2638';
-  document.getElementById('tabSignUp').style.color = mode === 'reg' ? '#fff' : '#8c96ad';
-  document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Sign In →' : 'Create Account →';
-}
-
-function handleAuth() {
-  let e = document.getElementById('authEmail').value.trim();
-  let p = document.getElementById('authPass').value.trim();
-  let ref = document.getElementById('authRef').value.trim();
-  if (!e || p.length < 6) return alert("Enter valid email & 6+ char password");
-  if (authMode === 'login') {
-    auth.signInWithEmailAndPassword(e, p).catch(err => alert(err.message));
-  } else {
-    auth.createUserWithEmailAndPassword(e, p).then(res => {
-      db.collection('users').doc(res.user.uid).set({
-        email: e, balance: 0, demoBalance: 10000, verified: true, banned: false,
-        refCode: "QX" + Math.floor(100000 + Math.random() * 900000),
-        referredBy: ref || "", createdAt: new Date().toISOString()
-      });
-    }).catch(err => alert(err.message));
-  }
-}
-
-function loginWithGoogle() {
-  let provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).catch(err => alert(err.message));
-}
-
-function doLogout() {
-  localStorage.removeItem('qx_session_exp');
-  auth.signOut().then(() => location.reload());
-}
-
-setInterval(() => {
-  if (currentUser) localStorage.setItem('qx_session_exp', String(Date.now() + 6 * 3600 * 1000));
-}, 60000);
-
 auth.onAuthStateChanged(async user => {
   if (!user) {
     document.getElementById('authScreen').style.display = 'flex';
@@ -262,7 +160,7 @@ function show(id) {
   let el = document.getElementById(id);
   if (el) el.classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  let navMap = { trade: 'nav_trade', helpPage: 'nav_helpScreen', profile: 'nav_profile', tournamentsScreen: 'nav_tournPage', moreScreen: 'nav_morePage' };
+  let navMap = { trade: 'nav_trade', helpPage: 'nav_helpPage', profile: 'nav_profile', tournamentsScreen: 'nav_tournamentsScreen', moreScreen: 'nav_moreScreen' };
   if (navMap[id] && document.getElementById(navMap[id])) document.getElementById(navMap[id]).classList.add('active');
   if (id === 'market') renderMarketList();
   if (id === 'analyticsScreen') renderAnalytics();
@@ -279,8 +177,11 @@ function toggleAcctMenu() {
 function setAccountMode(mode) {
   accountMode = mode;
   document.getElementById('acctDropdown').style.display = 'none';
-  document.getElementById('acctModeLabel').innerText = mode === 'demo' ? 'DEMO ACCOUNT ⌄' : 'LIVE ACCOUNT ⌄';
+  document.getElementById('acctModeLabel').innerText = mode === 'demo' ? 'DEMO' : 'LIVE';
   document.getElementById('acctModeLabel').style.color = mode === 'demo' ? '#F0B90B' : '#0faf59';
+  document.getElementById('acctModeIcon').innerHTML = mode === 'demo'
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="#F0B90B"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="#0faf59"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
   updateTopBalances();
   drawQxChart();
 }
@@ -353,6 +254,71 @@ function updatePayout() {
   document.getElementById('payoutDisplay').innerText = (amt + amt * (currentAsset.payout / 100)).toFixed(2);
 }
 
+function toggleTimerTimeModal() {
+  let m = document.getElementById('timerTimeModal');
+  m.style.display = m.style.display === 'block' ? 'none' : 'block';
+  if (m.style.display === 'block') switchExpiryMode(expiryMode);
+}
+
+function switchExpiryMode(mode) {
+  expiryMode = mode;
+  document.getElementById('modeBtnTimer').style.background = mode === 'TIMER' ? '#2196f3' : 'transparent';
+  document.getElementById('modeBtnTimer').style.color = mode === 'TIMER' ? '#fff' : '#8c96ad';
+  document.getElementById('modeBtnTime').style.background = mode === 'TIME' ? '#2196f3' : 'transparent';
+  document.getElementById('modeBtnTime').style.color = mode === 'TIME' ? '#fff' : '#8c96ad';
+  document.getElementById('expiryBoxLegend').innerText = mode === 'TIMER' ? 'Timer' : 'Time';
+  let box = document.getElementById('expiryGridContainer');
+  if (mode === 'TIMER') {
+    const timers = [{ l: '00:05', s: 5 }, { l: '00:10', s: 10 }, { l: '00:15', s: 15 }, { l: '00:30', s: 30 }, { l: '01:00', s: 60 }, { l: '02:00', s: 120 }, { l: '05:00', s: 300 }, { l: '10:00', s: 600 }, { l: '15:00', s: 900 }, { l: '30:00', s: 1800 }, { l: '01:00:00', s: 3600 }, { l: '02:00:00', s: 7200 }];
+    box.innerHTML = timers.map(t => `<button style="background:${selectedSec === t.s ? '#2196f3' : '#363e4f'}; color:#fff; border:none; padding:10px 4px; border-radius:6px; font-size:12px; font-weight:700;" onclick="pickTimerSlot(${t.s},'${t.l}')">${t.l}</button>`).join('');
+  } else {
+    let now = new Date(), slots = [];
+    [1, 2, 3, 4, 5, 10, 15, 30, 45, 60, 120, 240].forEach(m => {
+      let d = new Date(now.getTime() + m * 60000);
+      d.setSeconds(0);
+      let hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+      let secDiff = Math.max(10, Math.round((d.getTime() - Date.now()) / 1000));
+      slots.push({ l: `${hh}:${mm}`, s: secDiff });
+    });
+    box.innerHTML = slots.map((t, i) => `<button style="background:${i === 0 ? '#2196f3' : '#363e4f'}; color:#fff; border:none; padding:10px 4px; border-radius:6px; font-size:12px; font-weight:700;" onclick="pickTimeSlot(${t.s},'${t.l}')">${t.l}</button>`).join('');
+  }
+}
+
+function pickTimerSlot(sec, label) {
+  selectedSec = sec;
+  document.getElementById('expiryDisplayVal').innerText = label.length === 5 ? '00:' + label : label;
+  document.getElementById('timerTimeModal').style.display = 'none';
+}
+
+function pickTimeSlot(sec, clockStr) {
+  selectedSec = sec;
+  selectedClockTime = clockStr;
+  document.getElementById('expiryDisplayVal').innerText = clockStr;
+  document.getElementById('timerTimeModal').style.display = 'none';
+}
+
+function setManualExpiry() {
+  let v = prompt(expiryMode === 'TIMER' ? "Enter seconds (e.g. 45):" : "Enter target minutes from now (e.g. 7):");
+  if (!v || isNaN(v)) return;
+  if (expiryMode === 'TIMER') pickTimerSlot(Math.max(5, Number(v)), `00:${String(v).padStart(2, '0')}`);
+  else {
+    let d = new Date(Date.now() + Number(v) * 60000);
+    pickTimeSlot(Number(v) * 60, `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+  }
+}
+
+function togglePendingTrade() {
+  pendingEnabled = !pendingEnabled;
+  document.getElementById('pendingBox').style.display = pendingEnabled ? 'block' : 'none';
+  document.getElementById('pendingToggleDot').style.left = pendingEnabled ? '16px' : '2px';
+  document.getElementById('pendingToggleTrack').style.background = pendingEnabled ? '#17385e' : '#2b354b';
+}
+
+function toggleSwitchPct() {
+  switchPctMode = !switchPctMode;
+  alert(switchPctMode ? "Switched to Percentage Mode (%)" : "Switched to Dollar Mode ($)");
+}
+
 let qxCandles = [], qxTf = '1m', qxChartStyle = 'candles';
 let qxVisibleCount = 45, qxPinchDist = 0;
 let activeIndicators = [], activeDrawings = [];
@@ -375,6 +341,7 @@ function initChartCandles() {
   displayPrice = p;
   drawQxChart();
 }
+
 function toggleQxLeftDock() {
   let d = document.getElementById('qxLeftDock');
   d.style.display = d.style.display === 'flex' ? 'none' : 'flex';
@@ -436,9 +403,7 @@ function drawQxChart() {
   if (!canvas.dataset.pinchReady) {
     canvas.dataset.pinchReady = '1';
     canvas.addEventListener('touchstart', e => {
-      if (e.touches.length === 2) {
-        qxPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      }
+      if (e.touches.length === 2) qxPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     }, { passive: true });
     canvas.addEventListener('touchmove', e => {
       if (e.touches.length === 2 && qxPinchDist > 0) {
@@ -446,42 +411,67 @@ function drawQxChart() {
         if (Math.abs(d - qxPinchDist) > 10) {
           let delta = d > qxPinchDist ? -3 : 3;
           qxVisibleCount = Math.max(12, Math.min(qxCandles.length, qxVisibleCount + delta));
-          qxPinchDist = d;
-          drawQxChart();
+          qxPinchDist = d; drawQxChart();
         }
       }
     }, { passive: true });
   }
 
+  let dpr = window.devicePixelRatio || 2;
+  let w = canvas.offsetWidth || 360;
+  let h = canvas.offsetHeight || 355;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
   let ctx = canvas.getContext('2d');
-  let w = canvas.width = canvas.offsetWidth || 360;
-  let h = canvas.height = canvas.offsetHeight || 380;
+  ctx.scale(dpr, dpr);
+
   ctx.fillStyle = '#141926';
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.03)';
-  ctx.font = 'bold 72px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(accountMode === 'demo' ? 'DEMO' : 'LIVE', w * 0.45, h * 0.55);
+  let now = new Date();
+  let timeStr = now.toTimeString().slice(0, 8);
+  ctx.fillStyle = '#0faf59';
+  ctx.beginPath(); ctx.arc(62, 16, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#cfd6e6'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(timeStr, 70, 20);
+  ctx.fillStyle = '#6c7791'; ctx.font = '10px sans-serif';
+  ctx.fillText('UTC+5', 70, 32);
+
+  let chartW = w - 62;
+  let chartH = h - 22;
+  let begX = chartW * 0.56;
+  let endX = chartW * 0.88;
+
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(begX, 24); ctx.lineTo(begX, chartH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(endX, 24); ctx.lineTo(endX, chartH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#8c96ad'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('Beginning of trade', begX - 6, 32);
+  ctx.fillText('End of trade', endX - 6, 32);
 
   let vis = qxCandles.slice(-qxVisibleCount);
   let minP = Math.min(...vis.map(c => c.l));
   let maxP = Math.max(...vis.map(c => c.h));
-  let pad = (maxP - minP) * 0.15 || currentAsset.step * 5;
+  let pad = (maxP - minP) * 0.16 || currentAsset.step * 5;
   minP -= pad; maxP += pad;
-  let toY = p => h - ((p - minP) / (maxP - minP)) * (h - 36) - 18;
-  let chartW = w - 62;
-  let stepX = chartW / vis.length;
+  let toY = p => chartH - ((p - minP) / (maxP - minP)) * (chartH - 42) - 10;
+  let stepX = begX / vis.length;
 
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-  ctx.fillStyle = '#6c7791';
-  ctx.font = '10px sans-serif';
-  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8c96ad'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
   for (let i = 1; i <= 4; i++) {
-    let y = (h / 5) * i;
+    let y = (chartH / 5) * i;
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-    let val = maxP - ((maxP - minP) * (y / h));
-    ctx.fillText(val.toFixed(currentAsset.dec), chartW + 5, y + 3);
+    let val = maxP - ((maxP - minP) * (y / chartH));
+    ctx.fillText(val.toFixed(currentAsset.dec), chartW + 6, y + 4);
+  }
+
+  ctx.fillStyle = '#6c7791'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i < 4; i++) {
+    let tx = (chartW / 4) * (i + 0.5);
+    let dPast = new Date(now.getTime() - (3 - i) * 8 * 60000);
+    ctx.fillText(dPast.toTimeString().slice(0, 5), tx, h - 6);
   }
 
   if (qxChartStyle === 'area') {
@@ -494,8 +484,9 @@ function drawQxChart() {
       let up = c.c >= c.o;
       ctx.strokeStyle = up ? '#0faf59' : '#ff3d3d';
       ctx.fillStyle = up ? '#0faf59' : '#ff3d3d';
+      ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x, toY(c.h)); ctx.lineTo(x, toY(c.l)); ctx.stroke();
-      let bw = Math.max(2, stepX * 0.62);
+      let bw = Math.max(2.5, stepX * 0.62);
       let top = toY(Math.max(c.o, c.c)), bot = toY(Math.min(c.o, c.c));
       if (qxChartStyle === 'bars') {
         ctx.beginPath(); ctx.moveTo(x - bw / 2, toY(c.o)); ctx.lineTo(x, toY(c.o)); ctx.moveTo(x, toY(c.c)); ctx.lineTo(x + bw / 2, toY(c.c)); ctx.stroke();
@@ -520,17 +511,19 @@ function drawQxChart() {
     let dy = toY(d.price);
     ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(0, dy); ctx.lineTo(chartW, dy); ctx.stroke();
-    ctx.fillStyle = '#00e5ff'; ctx.fillText(d.name, 60, dy - 4);
+    ctx.fillStyle = '#00e5ff'; ctx.textAlign = 'left'; ctx.fillText(d.name, 60, dy - 4);
   });
 
   let curY = toY(displayPrice);
-  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#2196f3';
-  ctx.beginPath(); ctx.moveTo(0, curY); ctx.lineTo(chartW, curY); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#2196f3'; ctx.fillRect(chartW + 2, curY - 9, 58, 18);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif';
-  ctx.fillText(displayPrice.toFixed(currentAsset.dec), chartW + 5, curY + 3);
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, curY); ctx.lineTo(chartW, curY); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(begX, curY, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#cfd6e6'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('00:' + String(59 - now.getSeconds()).padStart(2, '0'), begX - 8, curY - 6);
+  ctx.fillStyle = '#252d3d'; ctx.fillRect(chartW + 2, curY - 9, 58, 18);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(displayPrice.toFixed(currentAsset.dec), chartW + 5, curY + 4);
 }
-
 setInterval(() => {
   if (!qxCandles.length) return;
   let last = qxCandles[qxCandles.length - 1];
@@ -563,7 +556,7 @@ function switchBagTab(tab) {
 
 function executeTrade(dir) {
   let amt = Number(document.getElementById('amt').value || 1);
-  let sec = Number(document.getElementById('tradeSec').value || 60);
+  let sec = selectedSec || 60;
   let balField = accountMode === 'demo' ? 'demoBalance' : 'balance';
   let curBal = Number(userData[balField] ?? (accountMode === 'demo' ? 10000 : 0));
   if (amt <= 0 || amt > curBal) return alert("Insufficient " + accountMode.toUpperCase() + " balance!");
