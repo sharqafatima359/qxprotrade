@@ -111,6 +111,37 @@ const ASSETS = [
 ];
 
 let currentAsset = ASSETS[0], currentPrice = currentAsset.base, displayPrice = currentAsset.base;
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById('tabSignIn').style.background = mode === 'login' ? '#2196f3' : '#141926';
+  document.getElementById('tabSignIn').style.color = mode === 'login' ? '#fff' : '#8c96ad';
+  document.getElementById('tabSignUp').style.background = mode === 'reg' ? '#2196f3' : '#141926';
+  document.getElementById('tabSignUp').style.color = mode === 'reg' ? '#fff' : '#8c96ad';
+  document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Sign In →' : 'Create Account →';
+}
+
+function handleAuth() {
+  let e = document.getElementById('authEmail').value.trim();
+  let p = document.getElementById('authPass').value.trim();
+  let ref = document.getElementById('authRef').value.trim();
+  if (!e || p.length < 6) return alert("Enter valid email & 6+ char password");
+  if (authMode === 'login') {
+    auth.signInWithEmailAndPassword(e, p).catch(err => alert(err.message));
+  } else {
+    auth.createUserWithEmailAndPassword(e, p).then(res => {
+      db.collection('users').doc(res.user.uid).set({
+        email: e, balance: 0, demoBalance: 10000, verified: true, banned: false,
+        refCode: "QX" + Math.floor(100000 + Math.random() * 900000),
+        referredBy: ref || "", createdAt: new Date().toISOString()
+      });
+    }).catch(err => alert(err.message));
+  }
+}
+
+function loginWithGoogle() {
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert(err.message));
+}
+
 function doLogout() {
   localStorage.removeItem('qx_session_exp');
   auth.signOut().then(() => location.reload());
