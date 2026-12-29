@@ -1100,13 +1100,18 @@ function saveAppSettings() {
     let vals = inputs.map(i => i.value.trim()).filter(Boolean);
     wallets[g.id] = vals;
   });
-  db.collection('settings').doc('global').set({
-    pkrRate: Number(document.getElementById('cfgPkrRate').value || 282.5),
-    bonusPct: Number(document.getElementById('cfgBonus').value || 50),
-    yt: document.getElementById('cfgYt').value.trim(),
-    tg: document.getElementById('cfgTg').value.trim(),
-    wa: document.getElementById('cfgWa').value.trim(),
-    tt: document.getElementById('cfgTt').value.trim(),
+  let payload = {
+    pkrRate: Number(document.getElementById('cfgPkrRate')?.value || 282.5),
+    bonusPct: Number(document.getElementById('cfgBonus')?.value || 50),
+    yt: (document.getElementById('cfgYt')?.value || "").trim(),
+    tg: (document.getElementById('cfgTg')?.value || "").trim(),
+    wa: (document.getElementById('cfgWa')?.value || "").trim(),
+    tt: (document.getElementById('cfgTt')?.value || "").trim(),
     wallets
-  }, { merge: true }).then(() => alert("All Multi-Accounts, Binance P2P Rate & Links Saved!"));
+  };
+  platformConfig = { ...platformConfig, ...payload };
+  localStorage.setItem('qx_platform_cfg', JSON.stringify(platformConfig));
+  db.collection('settings').doc('global').set(payload, { merge: true })
+    .then(() => alert("✅ All Multi-Accounts, Binance P2P Rate & Links Saved!"))
+    .catch(err => alert("Save Error: " + err.message));
 }
