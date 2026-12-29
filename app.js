@@ -108,6 +108,10 @@ const ASSETS = [
   { name: "USD/ARS (LIVE)", cat: "CURRENCIES", code: "ARS", inv: false, base: 1015.0, step: 0.35, dec: 1, payout: 88 },
   { name: "USD/CLP (LIVE)", cat: "CURRENCIES", code: "CLP", inv: false, base: 975.0, step: 0.30, dec: 1, payout: 88 },
   { name: "USD/COP (LIVE)", cat: "CURRENCIES", code: "COP", inv: false, base: 4380.0, step: 1.2, dec: 1, payout: 88 },
+];
+
+let currentAsset = ASSETS[0], currentPrice = currentAsset.base, displayPrice = currentAsset.base;
+
 auth.onAuthStateChanged(async user => {
   if (!user) {
     document.getElementById('authScreen').style.display = 'flex';
