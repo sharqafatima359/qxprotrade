@@ -677,7 +677,6 @@ function executeTrade(dir) {
     renderBagLists();
   }, sec * 1000);
 }
-
 function renderBagLists() {
   document.getElementById('bagActiveCount').innerText = activeTrades.length;
   document.getElementById('bagHistCount').innerText = pastTrades.length;
@@ -687,6 +686,12 @@ function renderBagLists() {
   document.getElementById('qxPastTradesList').innerHTML = pastTrades.length ? pastTrades.slice(0, 20).map(t =>
     `<div class="item" style="display:flex; justify-content:space-between;"><div><b>${t.pair}</b> (${t.dir})<div style="font-size:10px; color:#8c96ad;">${t.date}</div></div><div style="color:${t.won ? '#0faf59' : '#ff3d3d'}; font-weight:bold;">${t.won ? '+$' + t.payout.toFixed(2) : '$0.00'}</div></div>`
   ).join('') : '<div style="color:#8c96ad; text-align:center; padding:12px;">No closed trades yet</div>';
+}
+
+function getGatewayAccountsList(gwId) {
+  let raw = (platformConfig.wallets && platformConfig.wallets[gwId]) || "";
+  if (Array.isArray(raw)) return raw.map(x => String(x).trim()).filter(Boolean);
+  return String(raw).split('\n').map(x => x.trim()).filter(Boolean);
 }
 
 function openDepositHub() { show('deposit'); renderGatewayCards('deposit', 'POPULAR'); }
@@ -700,10 +705,14 @@ function renderGatewayCards(type, cat) {
   });
   let list = DEFAULT_GATEWAYS.filter(g => g.cat === cat);
   let html = list.map(g => {
-    let acctVal = (platformConfig.wallets && platformConfig.wallets[g.id]) ? platformConfig.wallets[g.id].trim() : "";
-    let isActive = type === 'withdraw' ? true : acctVal.length > 0;
+    let accts = getGatewayAccountsList(g.id);
+    let isActive = type === 'withdraw' ? true : accts.length > 0;
     let minVal = type === 'deposit' ? g.min : 20;
-    return `<div class="pay-card ${isActive ? '' : 'maint'}" onclick="selectGateway('${type}','${g.id}',${isActive})"><div><div style="font-weight:800; font-size:14px;">${g.name} <span style="font-size:10px; background:#eef2f7; padding:2px 6px; border-radius:4px;">${g.tag}</span></div><div style="font-size:11px; color:#5a657d; margin-top:2px;">Min. $${minVal}.00 ${g.p2p ? '• Rate: ' + platformConfig.pkrRate + ' PKR' : ''}</div></div><div>${isActive ? '<span style="background:#0faf59; color:#fff; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:6px;">ACTIVE ›</span>' : '<span style="background:#ff9800; color:#111; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:6px;">Under Maintenance</span>'}</div></div>`;
+    return `<div class="pay-card ${isActive ? '' : 'maint'}" onclick="selectGateway('${type}','${g.id}',${isActive})">
+      <div><div style="font-weight:800; font-size:14px;">${g.name} <span style="font-size:10px; background:#eef2f7; padding:2px 6px; border-radius:4px;">${g.tag}</span></div>
+      <div style="font-size:11px; color:#5a657d; margin-top:2px;">Min. $${minVal}.00 ${g.p2p ? '• Rate: ' + platformConfig.pkrRate + ' PKR' : ''} ${accts.length > 1 ? '• ' + accts.length + ' Active Accounts' : ''}</div></div>
+      <div>${isActive ? '<span style="background:#0faf59; color:#fff; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:6px;">ACTIVE ›</span>' : '<span style="background:#ff9800; color:#111; font-size:10px; font-weight:bold; padding:4px 8px; border-radius:6px;">Under Maintenance</span>'}</div>
+    </div>`;
   }).join('');
   document.getElementById(type === 'deposit' ? 'depositCardsContainer' : 'withdrawCardsContainer').innerHTML = html;
 }
@@ -713,9 +722,16 @@ function selectGateway(type, id, isActive) {
   if (!isActive) return alert(g.name + " is currently Under Maintenance. Please select an Active payment method.");
   if (type === 'deposit') {
     selectedGatewayObj = g;
+    let accts = getGatewayAccountsList(g.id);
+    let rotKey = 'qx_rot_' + g.id;
+    let lastIdx = Number(localStorage.getItem(rotKey) ?? -1);
+    let nextIdx = accts.length ? (lastIdx + 1) % accts.length : 0;
+    localStorage.setItem(rotKey, String(nextIdx));
+    let assignedAccount = accts[nextIdx] || "";
+
     document.getElementById('depositFormBox').style.display = 'block';
     document.getElementById('selDepTitle').innerText = "Deposit via " + g.name;
-    document.getElementById('depWalletAddr').innerText = platformConfig.wallets[g.id] || "";
+    document.getElementById('depWalletAddr').innerText = assignedAccount;
     document.getElementById('p2pOrderBanner').style.display = g.p2p ? 'block' : 'none';
     document.getElementById('openPayAppBtn').style.display = (g.id === 'binance_pay' || g.id === 'bybit_pay') ? 'block' : 'none';
     document.getElementById('depAmt').min = g.min;
@@ -748,22 +764,68 @@ function previewDepImg(inp) {
   }
 }
 
-function confirmDeposit() {
+async function verifyBlockchainTx(gatewayId, txId, expectedWallets) {
+  try {
+    let cleanTx = txId.trim();
+    if (gatewayId === 'usdt_trc20') {
+      let r = await fetch('https://' + 'apilist.tronscanapi' + '.com/api/transaction-info?hash=' + cleanTx);
+      let j = await r.json();
+      if (j && j.contractRet === 'SUCCESS') {
+        let raw = JSON.stringify(j).toLowerCase();
+        if (expectedWallets.some(w => w && raw.includes(w.toLowerCase()))) return { ok: true, msg: 'TRC-20 Verified on TRON Blockchain!' };
+      }
+      return { ok: false, msg: 'TRC-20 TxID not confirmed or wallet mismatch.' };
+    }
+    if (gatewayId === 'usdt_bep20' || gatewayId === 'usdt_erc20' || gatewayId === 'usdt_poly') {
+      let rpcMap = {
+                usdt_bep20: 'https://' + 'bsc-dataseed.binance' + '.org/',
+        usdt_erc20: 'https://' + 'eth.llamarpc' + '.com',
+        usdt_poly: 'https://polygon-rpc.com'
+      };
+      let r = await fetch(rpcMap[gatewayId], {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_getTransactionReceipt', params: [cleanTx], id: 1 })
+      });
+      let j = await r.json();
+      if (j && j.result && j.result.status === '0x1') {
+        let logsStr = JSON.stringify(j.result).toLowerCase();
+        if (expectedWallets.some(w => w && logsStr.includes(w.toLowerCase().replace('0x', '')))) return { ok: true, msg: 'Crypto Transaction Verified On-Chain!' };
+      }
+      return { ok: false, msg: 'On-chain receipt pending or wallet address did not match.' };
+    }
+  } catch (e) {}
+  return { ok: false, msg: 'Queued for Admin verification.' };
+}
+
+async function confirmDeposit() {
   if (!selectedGatewayObj) return;
   let amt = Number(document.getElementById('depAmt').value);
   let tx = document.getElementById('depTx').value.trim();
   if (amt < selectedGatewayObj.min) return alert("Minimum deposit for " + selectedGatewayObj.name + " is $" + selectedGatewayObj.min);
-  if (!tx) return alert("Please enter Transaction ID / Order ID / TID!");
-  db.collection('deposits').add({
+  if (!tx) return alert("Please enter Transaction Hash / Order ID / TID!");
+
+  let dupSnap = await db.collection('deposits').where('txId', '==', tx).get();
+  if (!dupSnap.empty) return alert("This Transaction ID / Hash has already been submitted!");
+
+  let targetWallets = getGatewayAccountsList(selectedGatewayObj.id);
+  let autoCheck = await verifyBlockchainTx(selectedGatewayObj.id, tx, targetWallets);
+  let finalStatus = autoCheck.ok ? 'Approved' : 'Pending';
+
+  await db.collection('deposits').add({
     uid: currentUser.uid, email: currentUser.email, method: selectedGatewayObj.name,
     isP2pOrder: selectedGatewayObj.p2p, pkrTotal: selectedGatewayObj.p2p ? (amt * platformConfig.pkrRate) : 0,
-    amount: amt, txId: tx, proof: depProofBase64, status: 'Pending', createdAt: new Date().toISOString()
-  }).then(() => {
-    alert(selectedGatewayObj.p2p ? "P2C Order Placed! Admin will verify and credit your Live balance shortly." : "Deposit submitted! Admin will verify and credit your Live balance.");
-    document.getElementById('depositFormBox').style.display = 'none';
+    amount: amt, txId: tx, proof: depProofBase64, status: finalStatus, createdAt: new Date().toISOString()
   });
-}
 
+  if (autoCheck.ok) {
+    await db.collection('users').doc(currentUser.uid).update({ balance: firebase.firestore.FieldValue.increment(amt) });
+    alert("✅ " + autoCheck.msg + " $" + amt.toFixed(2) + " credited to your Live Account automatically!");
+  } else {
+    alert("Deposit submitted! (" + autoCheck.msg + ") Admin will verify and credit your Live balance shortly.");
+  }
+  document.getElementById('depositFormBox').style.display = 'none';
+}
 function previewKycImg(inp, side) {
   if (inp.files && inp.files[0]) {
     let r = new FileReader();
@@ -902,23 +964,62 @@ function loadGlobalConfig() {
   });
 }
 
+function renderAdminAcctRow(gwId, gwName, val, idx) {
+  return `<div class="gw-row-${gwId}" style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+    <input type="text" class="gw-inp-${gwId}" value="${val.replace(/"/g, '&quot;')}" placeholder="Account #${idx + 1}: Number & Account Title" style="margin:0; flex:1; padding:8px; font-size:12px;">
+    <button type="button" onclick="this.parentElement.remove()" style="background:#ff3d3d; color:#fff; border:none; padding:8px 10px; border-radius:6px; font-weight:bold; font-size:12px;">✕</button>
+  </div>`;
+}
+
+function addAdminGatewayRow(gwId, gwName) {
+  let box = document.getElementById('gwList_' + gwId);
+  let count = box.querySelectorAll('.gw-inp-' + gwId).length;
+  box.insertAdjacentHTML('beforeend', renderAdminAcctRow(gwId, gwName, "", count));
+}
+
 function loadAdminData() {
   if (currentUser.email !== ADMIN_EMAIL) return;
   document.getElementById('cfgPkrRate').value = platformConfig.pkrRate || 282.5;
+
   document.getElementById('cfgBonus').value = platformConfig.bonusPct || 50;
   document.getElementById('cfgYt').value = platformConfig.yt || "";
   document.getElementById('cfgTg').value = platformConfig.tg || "";
   document.getElementById('cfgWa').value = platformConfig.wa || "";
   document.getElementById('cfgTt').value = platformConfig.tt || "";
-  document.getElementById('adminGatewayInputsBox').innerHTML = DEFAULT_GATEWAYS.map(g =>
-    `<label style="font-size:11px; color:#0faf59;">${g.name} (${g.tag}) — Leave empty for Under Maintenance</label><input id="gw_${g.id}" type="text" value="${(platformConfig.wallets && platformConfig.wallets[g.id]) || ''}" placeholder="Enter ${g.name} Number / Wallet / Pay ID">`
-  ).join('');
+
+  document.getElementById('adminGatewayInputsBox').innerHTML = DEFAULT_GATEWAYS.map(g => {
+    let accts = getGatewayAccountsList(g.id);
+    if (!accts.length) accts = [""];
+    let rowsHtml = accts.map((val, idx) => renderAdminAcctRow(g.id, g.name, val, idx)).join('');
+    return `<div style="background:#141926; border:1px solid #2b3446; border-radius:8px; padding:10px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <b style="font-size:12px; color:#0faf59;">${g.name} (${g.tag})</b>
+        <button type="button" onclick="addAdminGatewayRow('${g.id}','${g.name}')" style="background:#2196f3; color:#fff; border:none; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:bold;">+ Add Account</button>
+      </div>
+      <div id="gwList_${g.id}">${rowsHtml}</div>
+    </div>`;
+  }).join('');
 
   db.collection('users').get().then(snap => {
     let h = "";
     snap.forEach(doc => {
       let u = doc.data();
-      h += `<div class="item"><b>${u.email}</b> ${u.banned ? '<span style="color:#ff3d3d;">[BANNED]</span>' : '<span style="color:#0faf59;">[ACTIVE]</span>'}<div style="font-size:12px; color:#F0B90B;">Live Balance: $${Number(u.balance || 0).toFixed(2)}</div><div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:6px;"><button onclick="adminBal('${doc.id}', 50)" style="background:#0faf59; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">+$50</button><button onclick="adminBal('${doc.id}', -50)" style="background:#ff9800; color:#111; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">-$50</button><button onclick="adminZero('${doc.id}')" style="background:#252d3d; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">Set $0</button><button onclick="adminToggleBan('${doc.id}', ${!u.banned})" style="background:#ff3d3d; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">${u.banned ? 'Unban' : 'Ban User'}</button><button onclick="adminDeleteUser('${doc.id}')" style="background:#551111; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">Remove</button></div></div>`;
+      let mail = u.email || ("User (" + doc.id.slice(0, 6) + ")");
+      h += `<div class="item">
+        <b>${mail}</b> ${u.banned ? '<span style="color:#ff3d3d;">[BANNED]</span>' : '<span style="color:#0faf59;">[ACTIVE]</span>'}
+        <div style="font-size:12px; color:#F0B90B; margin:4px 0;">Live Balance: $${Number(u.balance || 0).toFixed(2)}</div>
+        <div style="display:flex; gap:5px; align-items:center; margin-top:6px;">
+          <input id="amt_${doc.id}" type="number" step="0.01" placeholder="Amount ($)" style="margin:0; width:95px; padding:6px 8px; font-size:12px;">
+          <button onclick="adminSetExact('${doc.id}')" style="background:#2196f3; color:#fff; border:none; padding:7px 9px; border-radius:6px; font-size:11px; font-weight:bold;">Set Amount</button>
+          <button onclick="adminCustomDelta('${doc.id}', 1)" style="background:#0faf59; color:#fff; border:none; padding:7px 9px; border-radius:6px; font-size:11px; font-weight:bold;">+ Add</button>
+          <button onclick="adminCustomDelta('${doc.id}', -1)" style="background:#ff9800; color:#111; border:none; padding:7px 9px; border-radius:6px; font-size:11px; font-weight:bold;">- Sub</button>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+          <button onclick="adminZero('${doc.id}')" style="background:#252d3d; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">Set $0</button>
+          <button onclick="adminToggleBan('${doc.id}', ${!u.banned})" style="background:#ff3d3d; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">${u.banned ? 'Unban' : 'Ban User'}</button>
+          <button onclick="adminDeleteUser('${doc.id}')" style="background:#551111; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px;">Remove</button>
+        </div>
+      </div>`;
     });
     document.getElementById('admUsers').innerHTML = h;
   });
@@ -964,7 +1065,16 @@ function loadAdminData() {
   });
 }
 
-function adminBal(uid, delta) { db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(delta) }).then(loadAdminData); }
+function adminSetExact(uid) {
+  let val = parseFloat(document.getElementById('amt_' + uid).value);
+  if (isNaN(val) || val < 0) return alert("Enter valid amount (e.g. 10 or 98)");
+  db.collection('users').doc(uid).update({ balance: val }).then(() => { alert("Balance set to $" + val.toFixed(2)); loadAdminData(); });
+}
+function adminCustomDelta(uid, sign) {
+  let val = parseFloat(document.getElementById('amt_' + uid).value);
+  if (isNaN(val) || val <= 0) return alert("Enter amount first");
+  db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(val * sign) }).then(loadAdminData);
+}
 function adminZero(uid) { db.collection('users').doc(uid).update({ balance: 0 }).then(loadAdminData); }
 function adminToggleBan(uid, state) { db.collection('users').doc(uid).update({ banned: state }).then(loadAdminData); }
 function adminDeleteUser(uid) { if (confirm("Remove user permanently?")) db.collection('users').doc(uid).delete().then(loadAdminData); }
@@ -985,7 +1095,11 @@ function adminReplyChat(uid) {
 
 function saveAppSettings() {
   let wallets = {};
-  DEFAULT_GATEWAYS.forEach(g => { let el = document.getElementById('gw_' + g.id); if (el) wallets[g.id] = el.value.trim(); });
+  DEFAULT_GATEWAYS.forEach(g => {
+    let inputs = Array.from(document.querySelectorAll('.gw-inp-' + g.id));
+    let vals = inputs.map(i => i.value.trim()).filter(Boolean);
+    wallets[g.id] = vals;
+  });
   db.collection('settings').doc('global').set({
     pkrRate: Number(document.getElementById('cfgPkrRate').value || 282.5),
     bonusPct: Number(document.getElementById('cfgBonus').value || 50),
@@ -994,5 +1108,5 @@ function saveAppSettings() {
     wa: document.getElementById('cfgWa').value.trim(),
     tt: document.getElementById('cfgTt').value.trim(),
     wallets
-  }, { merge: true }).then(() => alert("All Gateways, Binance P2P Rate & Links Saved!"));
+  }, { merge: true }).then(() => alert("All Multi-Accounts, Binance P2P Rate & Links Saved!"));
 }
