@@ -605,7 +605,29 @@ function drawQxChart() {
     ctx.beginPath(); ctx.moveTo(0, dy); ctx.lineTo(chartW, dy); ctx.stroke();
     ctx.fillStyle = '#00e5ff'; ctx.textAlign = 'left'; ctx.fillText(d.name, 60, dy - 4);
   });
+  if (typeof activeTrades !== 'undefined') {
+    activeTrades.forEach(t => {
+      if (t.pair !== currentAsset.name) return;
+      let ty = toY(t.entryPrice);
+      let isBuy = t.dir === 'BUY';
+      let col = isBuy ? '#0faf59' : '#ff3d3d';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(chartW, ty); ctx.stroke();
 
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(begX, ty, 4, 0, Math.PI * 2); ctx.fill();
+
+      let remSec = Math.max(0, Math.ceil((t.end - Date.now()) / 1000));
+      let labelTxt = `${isBuy ? '↑' : '↓'} $${t.amt} (${remSec}s)`;
+      ctx.fillStyle = col;
+      ctx.fillRect(10, ty - 11, 88, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(labelTxt, 15, ty + 3);
+    });
+  }
   let curY = toY(displayPrice);
   ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, curY); ctx.lineTo(chartW, curY); ctx.stroke();
